@@ -7,11 +7,23 @@ from langchain_core.chat_history import InMemoryChatMessageHistory
 from langchain_core.output_parsers import StrOutputParser 
 from langchain_core.callbacks import UsageMetadataCallbackHandler
 from typing import TypedDict, List, Dict
+from langchain_mongodb.chat_message_histories import MongoDBChatMessageHistory
+from langchain_core.messages import AIMessage,HumanMessage
+from pymongo import MongoClient
 import requests
 
 
 env = Env()
-env.read_env('../')
+env.read_env('../.env')
+
+# MongoDB connection
+MONGO_URI = env.str("MONGO_URI", "mongodb://localhost:27017/")
+DATABASE_NAME = "honeypot"
+COLLECTION_NAME = "chat_histories"
+
+# Initialize MongoDB client
+mongo_client = MongoClient(MONGO_URI)
+db = mongo_client[DATABASE_NAME]
 
 # initialize llm
 intent_classifier = ChatBedrockConverse(
@@ -120,16 +132,6 @@ def extract_patterns(text:str) -> Dict[str, List[str]]:
     return extracted 
 
 
-
-
-class ConversationState(TypedDict):
-    messages: List[dict]
-    scam_detected: bool
-    extracted_data: dict
-    conversation_active: bool
-    turn_count: int
-
-
 # ensures only flatten list are added
 def flatten(items):
     for item in items:
@@ -140,21 +142,21 @@ def flatten(items):
 
 
 # conversational agent
-def agentic_conversational_agent(session:dict) -> str:
+def agentic_conversational_agent(chat_history:dict,session_metadata:dict) -> str:
     """Engage in conversation with the fraudster and extract critical information."""
 
-    session["scam_detected"] = True
-    print(f"\n-- Turn {session['turn_count']}--")
-    print(f"\n-- Scam detection -- :{session['scam_detected']}")
+    session_metadata["scam_detected"] = True
+    print(f"\n-- Turn {session_metadata['turn_count']}--")
+    print(f"\n-- Scam detection -- :{session_metadata['scam_detected']}")
 
     # get the last user message
-    messages = session['messages']
+    messages = chat_history.messages
     last_message = messages[-1] if messages else {"role":"user","content":""}
     print("\nMessages",messages)
 
     # build conversation history
-    conversation_history = "\n".join(f"{msg['role']}: {msg['content']}" for msg in messages[-15:])
-    print("\nConversation History:\n", conversation_history)
+    #conversation_history = "\n".join(f"{msg['role']}: {msg['content']}" for msg in messages[-15:])
+    print("\nConversation History:\n", messages)
 
     conversational_prompt = ChatPromptTemplate.from_messages(
         [
@@ -258,7 +260,7 @@ def agentic_conversational_agent(session:dict) -> str:
     # response
     response = conversation_chain.invoke({
         "message": last_message['content'],
-        "chat_history": conversation_history
+        "chat_history": messages
     }, config={
         "callbacks":[callback]
     })
@@ -280,7 +282,7 @@ def agentic_conversational_agent(session:dict) -> str:
     extract_from_regex = extract_patterns(last_message['content'])
 
     # merge the extracted data with existing
-    current_extracted = session.get("extracted_data", {
+    current_extracted = session_metadata.get("extracted_data", {
         "bankAccounts": [],
         "upiIds": [],
         "phishingLinks": [],
@@ -352,23 +354,23 @@ def agentic_conversational_agent(session:dict) -> str:
     print(f"\nExtracted so far: {current_extracted}")
 
     # Return state updates 
-    session["messages"].append({"role":"assistant","content":agent_response})
-    session["extracted_data"] = current_extracted 
-    session["turn_count"] += 1
-    session["totalMessageExchanged"] = session["turn_count"]*2
-    return session
+    session_metadata["messages"].append({"role":"assistant","content":agent_response})
+    session_metadata["extracted_data"] = current_extracted 
+    session_metadata["turn_count"] += 1
+    session_metadata["totalMessageExchanged"] = session_metadata["turn_count"]*2
+    return session_metadata
 
 
 # Conditional edge function
-def should_continue(session:dict):
+def should_continue(session_metadata:dict):
     """Decide if the conversation should be continued or stopped"""
 
-    if not session.get("conversation_active", True):
+    if not session_metadata.get("conversation_active", True):
         return "end"
     
 
-    extracted = session.get("extracted_data",{})
-    turn_count = session.get("turn_count",0)
+    extracted = session_metadata.get("extracted_data",{})
+    turn_count = session_metadata.get("turn_count",0)
 
     print("Turn count",turn_count)
 
@@ -392,11 +394,124 @@ def should_continue(session:dict):
     return "continue"
 
 
-conversation_storage: Dict[str, dict] = {}
+class SessionMetaDataManager:
+    def __init__(self,mongo_uri:str,db_name:str):
+        self.client = MongoClient(mongo_uri)
+        self.db = self.client[db_name]
+        self.sessions = self.db.session_metadata
+
+        # create index
+        self.sessions.create_index("session_id",unique=True)
+
+    def create_session(self,session_id:str,fraud_detection_result:dict):
+        """Create new session metadata when fraud is detected"""
+
+        session_data = {
+            "session_id":session_id,
+            "scamDetected":True,
+            "extracted_data": {
+                    "bankAccounts": [],
+                    "upiIds": [],
+                    "phishingLinks": [],
+                    "phoneNumbers": [],
+                    "suspiciousKeywords":fraud_detection_result.get("suspicious_words","")
+                },
+                "turn_count": 0,
+                "conversation_active":True,
+                "agentNotes": fraud_detection_result.get("explanation", "")
+            }
+
+        try:
+            self.sessions.insert_one(session_data)
+            print(f"Session metadata created for {session_id}")
+            return session_data 
+        except Exception as e:
+            print(f"Session {session_id} already exists: {e}")
+            return self.get_session(session_id)
+
+    def get_session(self,session_id:str):
+        """Get session metadata"""
+        session = self.sessions.find_one({"session_id":session_id})
+        if session:
+            session.pop('_id', None) # remove mongodb _id
+
+        return session 
+
+    def update_session(self,session_id:str,updates:dict):
+        """Update session metadata"""
+        
+        result = self.sessions.update_one(
+            {
+                "session_id":session_id
+            },
+            {
+                "$set": {"extracted_data":updates}
+            }
+        )
+        
+        return result.modified_count > 0 
+
+    def increment_turn(self,session_id:str):
+        """Increment turn count"""
+        result = self.sessions.update_one(
+            {"session_id":session_id},
+            {
+                "$inc": {"turn_count":1}
+            }
+        )
+
+        return result.modified_count > 0
+    
+    
+
+# initialize session manager
+session_metadata_manager = SessionMetaDataManager(
+    mongo_uri = MONGO_URI,
+    db_name = DATABASE_NAME
+)
+
+
+def get_chat_history(session_id:str):
+    """
+    Get or create MongoDB chat history for a session.
+    """
+
+    chat_history = MongoDBChatMessageHistory(
+        connection_string=MONGO_URI,
+        database_name=DATABASE_NAME,
+        collection_name=COLLECTION_NAME,
+        session_id=session_id,
+        history_size=5
+    )
+
+    return chat_history 
+
+
+def build_conversation_context(chat_history: MongoDBChatMessageHistory):
+    """
+    Builds the conversation context for the agentic conversations
+    """
+
+    messages = chat_history.messages 
+    conversation_parts = []
+    for msg in messages:
+        if isinstance(msg,HumanMessage):
+            conversation_parts.append(f"User: {msg.content}")
+        if isinstance(msg,AIMessage):
+            conversation_parts.append(f"Assistant: {msg.content}")
+        
+    return "\n".join(conversation_parts)
+
+
+
+
+
+#conversation_storage: Dict[str, dict] = {}
+
 def main(user_input:str,session_id:str) -> dict:
     """Runs the entire agentic system from detection to conversational flows"""
 
-    if session_id not in conversation_storage:
+    if not session_metadata_manager.get_session(session_id):
         intent_detector = detect_fraud_message()
         result = intent_detector.invoke(user_input, config={"configurable": {"session_id": session_id},
                     "save": False,"callbacks":[callback]})
@@ -418,7 +533,7 @@ def main(user_input:str,session_id:str) -> dict:
 
             print("\nFraud Detected - Initializing HoneyPot\n")
 
-            conversation_storage[session_id] = {
+            fraud_detection_result = {
                 "messages": [],
                 "scamDetected": True,
                 "extracted_data": {
@@ -432,31 +547,46 @@ def main(user_input:str,session_id:str) -> dict:
                 "conversation_active":True,
                 "agentNotes": intent_result.get("explanation", "")
             }
+            # create session metadata
+            session_metadata = session_metadata_manager.create_session(
+                session_id = session_id,
+                fraud_detection_result = fraud_detection_result,
+            )
+
+            
         
-        
+    # initialize chat history
+    chat_history = get_chat_history(session_id) 
+    session_metadata = session_metadata_manager.get_session(session_id)
+    
     # session turn count
-    session = conversation_storage[session_id]
-    print("\nSession",session)
+    # session = self.conversation_storage[self.session_id]
+    # print("\nSession",session)
 
-    print(f"\n--- Turn {session['turn_count']} [Session: {session_id}] ---")
+    # print(f"\n--- Turn {session['turn_count']} [Session: {self.session_id}] ---")
     print(f"\nFraudster: {user_input}")
+    chat_history.add_user_message(user_input)
 
-    #add new user message
-    session["messages"].append({
-        "role": "user",
-        "content": user_input
-    })
+    # #add new user message
+    # session["messages"].append({
+    #     "role": "user",
+    #     "content": user_input
+    # })
         
     # Generate agent response
-    agent_response_data = agentic_conversational_agent(session)
+    agent_response_data = agentic_conversational_agent(chat_history,session_metadata)
+    agent_response = agent_response_data["response"]
+    extracted_intelligence = agent_response_data["extracted_data"]
+    # update the chat history
+    session_metadata_manager.update_session(session_id,extracted_intelligence)
     
     print(f"\nAgent: {agent_response_data}")
-    print(f"\nExtracted so far: {session['extracted_data']}")
+    print(f"\nExtracted so far: {session_metadata['extracted_data']}")
     
     # Check if conversation should end
-    session["conversation_active"] = should_continue(session)
+    session_metadata["conversation_active"] = should_continue(session_metadata)
     
-    if session["conversation_active"] != "continue":
+    if session_metadata["conversation_active"] != "continue":
         print(f"\n[Session {session_id}] Conversation ended")
         print("=" * 60)
         print("FINAL EXTRACTED INFORMATION")
@@ -464,10 +594,10 @@ def main(user_input:str,session_id:str) -> dict:
         
         final_extracted_elements = {
                                     "sessionId": session_id,
-                                    "scamDetected": session.get("scamDetected", False),
-                                    "totalMessagesExchanged":session.get("totalMessageExchanged",0),
-                                    "extractedIntelligence": session["extracted_data"],
-                                    "agentNotes":session.get("agentNotes","")
+                                    "scamDetected": session_metadata.get("scamDetected", False),
+                                    "totalMessagesExchanged":session_metadata.get("totalMessageExchanged",0),
+                                    "extractedIntelligence": session_metadata["extracted_data"],
+                                    "agentNotes":session_metadata.get("agentNotes","")
                                 }
 
         print(json.dumps(final_extracted_elements, indent=2))
@@ -479,10 +609,10 @@ def main(user_input:str,session_id:str) -> dict:
         # return final_extracted_elements
         
 
-    messages = session["messages"][-2:]
+    messages = session_metadata["messages"][-2:]
     latest_agent_response = [msg["content"] for msg in messages if msg["role"] == "assistant"][-1] if [msg["content"] for msg in messages if msg["role"] == "assistant"] else ""
 
-    response = {"status":True,"reply":latest_agent_response}
+    response = {"status":True,"reply":agent_response}
     return response
      
         

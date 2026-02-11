@@ -1,10 +1,10 @@
-from main import main 
 from fastapi import FastAPI, APIRouter, status, Body, HTTPException, Header
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from typing import Dict,Any,List, Optional
 from environs import Env
+from main import main
 import asyncio
 
 
@@ -67,8 +67,8 @@ async def extract_honeypot_data(request:MessageRequest,x_api_key:str=Header(...,
 
         # call the main function with the extracted data
         user_message = request.message["text"]
-        print(user_message)
         session_id = request.sessionId
+
         response =  await asyncio.get_event_loop().run_in_executor(None, main, user_message, session_id)
         return JSONResponse(content=response, status_code=status.HTTP_200_OK)
     except Exception as e:
