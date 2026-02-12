@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -49,6 +50,41 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+    }
+
+    .logo-header {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: center;
+      background: linear-gradient(90deg, #ffffff, #f9fafb);
+      gap: 16px;
+    }
+
+    .logo-left {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .logo-center {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .logo-right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .logo-header img {
+      height: 50px;
+      width: auto;
+      object-fit: contain;
+      max-width: 100%;
     }
 
     .app-header {
@@ -117,9 +153,7 @@
       flex: 1;
       display: grid;
       grid-template-columns:
-        minmax(0, 1fr)
-        minmax(0, 1fr)
-        minmax(0, var(--intel-panel-width));
+        minmax(0, 1fr) minmax(0, 1fr) minmax(0, var(--intel-panel-width));
       min-height: 0;
       transition: grid-template-columns 240ms ease-in-out;
     }
@@ -785,6 +819,7 @@
         opacity: 0;
         transform: translateY(2px);
       }
+
       to {
         opacity: 1;
         transform: translateY(0);
@@ -792,8 +827,23 @@
     }
   </style>
 </head>
+
 <body>
   <div class="app-shell">
+    <!-- Logo Header Section -->
+    <header class="logo-header">
+      <div class="logo-left">
+        <img src="/assets/Guvi-HCL.png" alt="Guvi HCL">
+      </div>
+      <div class="logo-center">
+        <img src="/assets/AI-Impact-Summit.png" alt="AI Impact Summit">
+      </div>
+      <div class="logo-right">
+        <img src="/assets/activatr-LogoVistaar.jpg" alt="Activatr Vistaar">
+      </div>
+    </header>
+
+    <!-- Main App Header -->
     <header class="app-header">
       <div class="app-title">
         <div class="app-title-main">Agentic Honeypot – Live Scam Session</div>
@@ -803,24 +853,14 @@
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
           <div class="session-pill">
             <span class="key">Session</span>
-            <input
-              id="session-id-input"
-              type="text"
-              aria-label="Session ID"
-              autocomplete="off"
-            />
+            <input id="session-id-input" type="text" aria-label="Session ID" autocomplete="off" />
           </div>
           <div class="session-error" id="session-id-error" style="display:none;">
             Invalid session ID format
           </div>
         </div>
-        <button
-          class="intel-toggle"
-          id="intel-header-toggle"
-          type="button"
-          title="Open Intelligence Panel"
-          aria-label="Open Intelligence Panel"
-        >
+        <button class="intel-toggle" id="intel-header-toggle" type="button" title="Open Intelligence Panel"
+          aria-label="Open Intelligence Panel">
           <span class="symbol" aria-hidden="true">≡</span>
           <span>Intelligence</span>
         </button>
@@ -855,20 +895,11 @@
             <div class="composer">
               <div class="image-preview-row" id="image-preview-row">
                 <div class="image-chip">
-                  <img
-                    id="image-preview-thumb"
-                    class="image-chip-thumb"
-                    alt="attached image preview"
-                  />
+                  <img id="image-preview-thumb" class="image-chip-thumb" alt="attached image preview" />
                   <div class="image-chip-text">
                     <span class="image-chip-name" id="image-preview-name"></span>
-                    <button
-                      type="button"
-                      class="image-chip-remove"
-                      id="image-preview-remove"
-                      title="Remove image"
-                      aria-label="Remove attached image"
-                    >
+                    <button type="button" class="image-chip-remove" id="image-preview-remove" title="Remove image"
+                      aria-label="Remove attached image">
                       ×
                     </button>
                   </div>
@@ -880,12 +911,8 @@
                 </button>
                 <input type="file" id="scammer-image-input" accept="image/*" style="display: none" />
                 <div class="input-shell">
-                  <input
-                    id="scammer-input"
-                    type="text"
-                    placeholder="Type a scam message the agent should respond to…"
-                    autocomplete="off"
-                  />
+                  <input id="scammer-input" type="text" placeholder="Type a scam message the agent should respond to…"
+                    autocomplete="off" />
                 </div>
                 <button class="send-button" id="send-button" aria-label="Send message">
                   <span>Send</span>
@@ -917,7 +944,8 @@
           <div class="chat-container" id="analyst-chat">
             <div class="messages" id="analyst-messages">
               <div class="bubble-system">
-                The analyst sees the full conversation evolve in real time without interacting directly with the scammer.
+                The analyst sees the full conversation evolve in real time without interacting directly with the
+                scammer.
               </div>
             </div>
           </div>
@@ -1372,10 +1400,10 @@
       const imagePayload =
         pendingImageFile != null
           ? {
-              name: pendingImageFile.name,
-              size: pendingImageFile.size,
-              type: pendingImageFile.type,
-            }
+            name: pendingImageFile.name,
+            size: pendingImageFile.size,
+            type: pendingImageFile.type,
+          }
           : null;
 
       const payload = {
@@ -1605,10 +1633,10 @@
               signal === "phishing"
                 ? "phishing"
                 : signal === "urgency"
-                ? "urgency"
-                : signal === "impersonation"
-                ? "impersonation"
-                : "";
+                  ? "urgency"
+                  : signal === "impersonation"
+                    ? "impersonation"
+                    : "";
             pill.className = `intel-pill ${typeClass}`.trim();
             pill.textContent = signal;
             intelRiskPillsEl.appendChild(pill);
@@ -1770,5 +1798,5 @@
     });
   </script>
 </body>
-</html>
 
+</html>

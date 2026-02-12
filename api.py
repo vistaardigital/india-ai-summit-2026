@@ -2,6 +2,7 @@ from fastapi import FastAPI, APIRouter, status, Body, HTTPException, Header, Que
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 from typing import Dict, Any, List, Optional
 from environs import Env
 from pymongo import ASCENDING
@@ -37,6 +38,10 @@ async def serve_index():
 async def favicon():
     """Avoid 404 for browser favicon requests; no icon served."""
     return Response(status_code=204)
+
+
+# Mount static files for assets
+app.mount("/assets", StaticFiles(directory="assets"), name="assets")
 
 # Request model
 class MessageRequest(BaseModel):
