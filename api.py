@@ -27,7 +27,7 @@ router = APIRouter(prefix='/honeypot/v1')
 conversation_sessions: Dict[str, dict] = {}
 
 
-@app.get("/", include_in_schema=False)
+@router.get("/demo", include_in_schema=False)
 async def serve_index():
     """Serve the honeypot web UI."""
     index_path = Path(__file__).resolve().parent / "index.html"
