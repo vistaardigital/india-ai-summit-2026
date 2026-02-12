@@ -87,7 +87,7 @@ async def root(x_api_key:str=Header(..., alias='x-api-key')):
     return {"response": "Welcome, to honeypot system"}
 
 @router.post('/chat',response_model=ExtractionResponse)
-async def extract_honeypot_data(request:MessageRequest,x_api_key:str=Header(..., alias='x-api-key')):
+async def extract_honeypot_data(request:MessageRequest, x_api_key:str=Header(..., alias='x-api-key')):
     """Runs the loop executor for the honeypot chatbot API."""
 
     try:
@@ -100,6 +100,7 @@ async def extract_honeypot_data(request:MessageRequest,x_api_key:str=Header(...,
         session_id = request.sessionId
 
         response =  await asyncio.get_event_loop().run_in_executor(None, main, user_message, session_id)
+        
         return JSONResponse(content=response, status_code=status.HTTP_200_OK)
     except Exception as e:
         print(f"Error occured due to {e}")
@@ -186,42 +187,13 @@ async def get_session_metadata(
                 "metadata": {},
             }
 
-        extracted = doc.get("extracted_data", {}) or {}
-
-        detected_entities = {
-            "urls": extracted.get("phishingLinks", []) or [],
-            "phone_numbers": extracted.get("phoneNumbers", []) or [],
-            "upi_ids": extracted.get("upiIds", []) or [],
-        }
-
-        # If there is no extracted intelligence at all, treat as no metadata
-        if not any(
-            [
-                detected_entities["urls"],
-                detected_entities["phone_numbers"],
-                detected_entities["upi_ids"],
-            ]
-        ):
-            return {
-                "status": "not_found",
-                "sessionId": sessionId,
-                "metadata": {},
-            }
-
-        # Basic risk signal inference if not already present
-        risk_signals = doc.get("risk_signals") or []
-        if not risk_signals:
-            if detected_entities["urls"]:
-                risk_signals.append("phishing")
-            if detected_entities["phone_numbers"] or detected_entities["upi_ids"]:
-                risk_signals.append("impersonation")
-
         metadata = {
-            "channel": "SMS",
-            "language": "English",
-            "locale": "IN",
-            "detected_entities": detected_entities,
-            "risk_signals": list(set(risk_signals)),
+            "session_id": doc.get("session_id"),
+            "channel": doc.get("channel", "SMS"),
+            "scamDetected": doc.get("scamDetected", doc.get("scam_detected", False)),
+            "extracted_data": doc.get("extracted_data", {}),
+            "agentNotes": doc.get("agentNotes", ""),
+            "risk_signals": doc.get("risk_signals", []),
         }
 
         return {
