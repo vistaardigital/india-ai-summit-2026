@@ -967,57 +967,61 @@
             <div class="intel-section-title">Session</div>
             <div class="intel-kv">
               <span class="key">Session ID</span>
-              <span id="intel-session-id"></span>
+              <span id="intel-session-id" style="font-family: monospace; font-size: 10px;">–</span>
             </div>
             <div class="intel-kv">
               <span class="key">Channel</span>
               <span id="intel-channel">SMS</span>
             </div>
+          </div>
+
+          <div class="intel-section">
+            <div class="intel-section-title">Detection Status</div>
             <div class="intel-kv">
-              <span class="key">Locale</span>
-              <span id="intel-locale">IN</span>
-            </div>
-            <div class="intel-kv">
-              <span class="key">Language</span>
-              <span id="intel-language">English</span>
+              <span class="key">Scam Detected</span>
+              <span id="intel-scam-detected" style="font-weight: 600;">–</span>
             </div>
           </div>
 
           <div class="intel-section">
-            <div class="intel-section-title">Risk Signals</div>
-            <div class="intel-pill-row" id="intel-risk-pills">
-              <!-- dynamic badges -->
+            <div class="intel-section-title">Phishing Links</div>
+            <div class="intel-list" id="intel-phishing-list" style="max-height: 100px;">
+              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
             </div>
           </div>
 
           <div class="intel-section">
-            <div class="intel-section-title">Extracted Entities</div>
-            <div class="intel-kv">
-              <span class="key">URLs</span>
-              <span id="intel-url-count">0</span>
-            </div>
-            <div class="intel-kv">
-              <span class="key">UPI IDs</span>
-              <span id="intel-upi-count">0</span>
-            </div>
-            <div class="intel-kv">
-              <span class="key">Phone Numbers</span>
-              <span id="intel-phone-count">0</span>
-            </div>
-            <div class="intel-list" id="intel-entities-list">
-              <!-- dynamic list -->
+            <div class="intel-section-title">UPI IDs</div>
+            <div class="intel-list" id="intel-upi-list" style="max-height: 100px;">
+              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
             </div>
           </div>
 
           <div class="intel-section">
-            <div class="intel-section-title">Future Signals</div>
-            <div class="intel-kv">
-              <span class="key">Threat Score</span>
-              <span>Coming soon</span>
+            <div class="intel-section-title">Phone Numbers</div>
+            <div class="intel-list" id="intel-phone-list" style="max-height: 100px;">
+              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
             </div>
-            <div class="intel-kv">
-              <span class="key">Known Scam Pattern Match</span>
-              <span>Coming soon</span>
+          </div>
+
+          <div class="intel-section">
+            <div class="intel-section-title">Bank Accounts</div>
+            <div class="intel-list" id="intel-bank-list" style="max-height: 100px;">
+              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
+            </div>
+          </div>
+
+          <div class="intel-section">
+            <div class="intel-section-title">Suspicious Keywords</div>
+            <div class="intel-list" id="intel-keyword-list" style="max-height: 100px;">
+              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
+            </div>
+          </div>
+
+          <div class="intel-section">
+            <div class="intel-section-title">Agent Notes</div>
+            <div class="intel-list" id="intel-agent-notes" style="max-height: 120px;">
+              <div class="intel-list-item" style="opacity:0.7;">No notes available.</div>
             </div>
           </div>
         </div>
@@ -1075,18 +1079,16 @@
     const intelToggleEl = document.getElementById("intel-header-toggle");
     const intelSessionIdEl = document.getElementById("intel-session-id");
     const intelChannelEl = document.getElementById("intel-channel");
-    const intelLocaleEl = document.getElementById("intel-locale");
-    const intelLanguageEl = document.getElementById("intel-language");
-    const intelRiskPillsEl = document.getElementById("intel-risk-pills");
-    const intelUrlCountEl = document.getElementById("intel-url-count");
-    const intelUpiCountEl = document.getElementById("intel-upi-count");
-    const intelPhoneCountEl = document.getElementById("intel-phone-count");
-    const intelEntitiesListEl = document.getElementById("intel-entities-list");
+    const intelScamDetectedEl = document.getElementById("intel-scam-detected");
+    const intelPhishingListEl = document.getElementById("intel-phishing-list");
+    const intelUpiListEl = document.getElementById("intel-upi-list");
+    const intelPhoneListEl = document.getElementById("intel-phone-list");
+    const intelBankListEl = document.getElementById("intel-bank-list");
+    const intelKeywordListEl = document.getElementById("intel-keyword-list");
+    const intelAgentNotesEl = document.getElementById("intel-agent-notes");
 
     metaChannelEl.textContent = DEFAULT_METADATA.channel;
     intelChannelEl.textContent = DEFAULT_METADATA.channel;
-    intelLocaleEl.textContent = DEFAULT_METADATA.locale;
-    intelLanguageEl.textContent = DEFAULT_METADATA.language;
 
     // -------- Helpers --------
     function validateSessionId(sessionId) {
@@ -1294,14 +1296,19 @@
     }
 
     function updateIntelligenceFromData(messages, serverIntelligence) {
-      let urls = [];
+      let phishingLinks = [];
       let upiIds = [];
       let phones = [];
+      let bankAccounts = [];
+      let keywords = [];
 
       if (serverIntelligence) {
-        urls = serverIntelligence.phishingLinks || serverIntelligence.urls || [];
+        phishingLinks = serverIntelligence.phishingLinks || serverIntelligence.urls || [];
         upiIds = serverIntelligence.upiIds || [];
         phones = serverIntelligence.phoneNumbers || serverIntelligence.phones || [];
+        bankAccounts = serverIntelligence.bankAccounts || [];
+        const keywordStr = serverIntelligence.suspiciousKeywords || "";
+        keywords = keywordStr ? keywordStr.split(/[,\s]+/).filter(k => k.trim().length > 0) : [];
       } else {
         const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+)/gi;
         const upiRegex = /\b[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}\b/gi;
@@ -1311,59 +1318,45 @@
           const urlMatches = text.match(urlRegex) || [];
           const upiMatches = text.match(upiRegex) || [];
           const phoneMatches = text.match(phoneRegex) || [];
-          urls.push(...urlMatches);
+          phishingLinks.push(...urlMatches);
           upiIds.push(...upiMatches);
           phones.push(...phoneMatches);
         });
       }
 
-      urls = Array.from(new Set(urls.filter(Boolean)));
+      phishingLinks = Array.from(new Set(phishingLinks.filter(Boolean)));
       upiIds = Array.from(new Set(upiIds.filter(Boolean)));
       phones = Array.from(new Set(phones.filter(Boolean)));
+      bankAccounts = Array.from(new Set(bankAccounts.filter(Boolean)));
+      keywords = Array.from(new Set(keywords.filter(Boolean)));
 
-      intelUrlCountEl.textContent = urls.length.toString();
-      intelUpiCountEl.textContent = upiIds.length.toString();
-      intelPhoneCountEl.textContent = phones.length.toString();
-
-      intelEntitiesListEl.innerHTML = "";
-      const allEntities = [
-        ...urls.map((u) => ({ type: "URL", value: u })),
-        ...upiIds.map((u) => ({ type: "UPI", value: u })),
-        ...phones.map((p) => ({ type: "Phone", value: p })),
-      ];
-
-      allEntities.forEach((item) => {
-        const li = document.createElement("div");
-        li.className = "intel-list-item";
-        li.textContent = `[${item.type}] ${item.value}`;
-        intelEntitiesListEl.appendChild(li);
-      });
-
-      // Risk signals
-      const riskSignals = [];
-      if (urls.length > 0) riskSignals.push({ type: "phishing", label: "Phishing" });
-      const joined = messages.map((m) => m.text || "").join(" ").toLowerCase();
-      if (/(urgent|immediately|suspend|blocked|expire|last chance)/.test(joined)) {
-        riskSignals.push({ type: "urgency", label: "Urgency" });
-      }
-      if (/(bank|support|verification|kyc|helpdesk)/.test(joined)) {
-        riskSignals.push({ type: "impersonation", label: "Impersonation" });
+      // Helper function to populate a list
+      function populateList(listEl, items, emptyMessage = "None detected") {
+        if (!listEl) return;
+        listEl.innerHTML = "";
+        if (items.length === 0) {
+          const emptyDiv = document.createElement("div");
+          emptyDiv.className = "intel-list-item";
+          emptyDiv.style.opacity = "0.7";
+          emptyDiv.textContent = emptyMessage;
+          listEl.appendChild(emptyDiv);
+        } else {
+          items.forEach((item) => {
+            const li = document.createElement("div");
+            li.className = "intel-list-item";
+            li.textContent = item;
+            li.style.wordBreak = "break-all";
+            listEl.appendChild(li);
+          });
+        }
       }
 
-      intelRiskPillsEl.innerHTML = "";
-      if (riskSignals.length === 0) {
-        const pill = document.createElement("div");
-        pill.className = "intel-pill";
-        pill.textContent = "No strong risk signals detected yet";
-        intelRiskPillsEl.appendChild(pill);
-      } else {
-        riskSignals.forEach((signal) => {
-          const pill = document.createElement("div");
-          pill.className = `intel-pill ${signal.type}`;
-          pill.textContent = signal.label;
-          intelRiskPillsEl.appendChild(pill);
-        });
-      }
+      // Populate each entity list
+      populateList(intelPhishingListEl, phishingLinks, "None detected");
+      populateList(intelUpiListEl, upiIds, "None detected");
+      populateList(intelPhoneListEl, phones, "None detected");
+      populateList(intelBankListEl, bankAccounts, "None detected");
+      populateList(intelKeywordListEl, keywords, "None detected");
     }
 
     // -------- API Calls --------
@@ -1486,6 +1479,9 @@
         if (intelligence) {
           updateIntelligenceFromData(localConversation, intelligence);
         }
+
+        // Fetch updated session metadata after chat API call
+        await fetchMetadataForSession(currentSessionId);
       } catch (err) {
         console.error("Error while sending scammer message:", err);
       } finally {
@@ -1551,18 +1547,9 @@
     async function fetchMetadataForSession(sessionId) {
       if (!validateSessionId(sessionId)) {
         setSessionError("Invalid session ID format");
-        intelEntitiesListEl.innerHTML =
-          '<div class="intel-list-item" style="opacity:0.7;">No metadata available.</div>';
         return;
       }
       setSessionError("");
-      // simple skeleton: clear counts and list while loading
-      intelUrlCountEl.textContent = "–";
-      intelUpiCountEl.textContent = "–";
-      intelPhoneCountEl.textContent = "–";
-      intelEntitiesListEl.innerHTML =
-        '<div class="intel-list-item" style="opacity:0.7;">Loading intelligence…</div>';
-      intelRiskPillsEl.innerHTML = "";
 
       try {
         const res = await fetch(buildMetadataUrl(sessionId), {
@@ -1574,77 +1561,90 @@
 
         if (!res.ok) {
           console.error("Metadata GET failed with status", res.status);
-          intelEntitiesListEl.innerHTML =
-            '<div class="intel-list-item" style="opacity:0.7;">No metadata available.</div>';
           return;
         }
 
         const data = await res.json();
         if (!data || data.status !== "success" || !data.metadata) {
-          intelEntitiesListEl.innerHTML =
-            '<div class="intel-list-item" style="opacity:0.7;">No metadata available.</div>';
           return;
         }
 
         const md = data.metadata;
+
+        // Update session ID
+        intelSessionIdEl.textContent = md.session_id || sessionId;
+
+        // Update channel
         intelChannelEl.textContent = md.channel || DEFAULT_METADATA.channel;
-        intelLocaleEl.textContent = md.locale || DEFAULT_METADATA.locale;
-        intelLanguageEl.textContent = md.language || DEFAULT_METADATA.language;
 
-        const detected = md.detected_entities || {};
-        const urls = detected.urls || [];
-        const upiIds = detected.upi_ids || [];
-        const phones = detected.phone_numbers || [];
-
-        intelUrlCountEl.textContent = urls.length.toString();
-        intelUpiCountEl.textContent = upiIds.length.toString();
-        intelPhoneCountEl.textContent = phones.length.toString();
-
-        intelEntitiesListEl.innerHTML = "";
-        const allEntities = [
-          ...urls.map((u) => ({ type: "URL", value: u })),
-          ...upiIds.map((u) => ({ type: "UPI", value: u })),
-          ...phones.map((p) => ({ type: "Phone", value: p })),
-        ];
-        if (allEntities.length === 0) {
-          intelEntitiesListEl.innerHTML =
-            '<div class="intel-list-item" style="opacity:0.7;">No entities extracted yet.</div>';
+        // Update detection status with True/False and color coding
+        if (md.scamDetected !== undefined && md.scamDetected !== null) {
+          const isScam = md.scamDetected === true || md.scamDetected === 1;
+          intelScamDetectedEl.textContent = isScam ? "True" : "False";
+          intelScamDetectedEl.style.color = isScam ? "#ef4444" : "#10b981";
         } else {
-          allEntities.forEach((item) => {
-            const li = document.createElement("div");
-            li.className = "intel-list-item";
-            li.textContent = `[${item.type}] ${item.value}`;
-            intelEntitiesListEl.appendChild(li);
-          });
+          intelScamDetectedEl.textContent = "–";
+          intelScamDetectedEl.style.color = "#e5e7eb";
         }
 
-        const riskSignals = md.risk_signals || [];
-        intelRiskPillsEl.innerHTML = "";
-        if (riskSignals.length === 0) {
-          const pill = document.createElement("div");
-          pill.className = "intel-pill";
-          pill.textContent = "No strong risk signals detected yet";
-          intelRiskPillsEl.appendChild(pill);
-        } else {
-          riskSignals.forEach((signal) => {
-            const pill = document.createElement("div");
-            const typeClass =
-              signal === "phishing"
-                ? "phishing"
-                : signal === "urgency"
-                  ? "urgency"
-                  : signal === "impersonation"
-                    ? "impersonation"
-                    : "";
-            pill.className = `intel-pill ${typeClass}`.trim();
-            pill.textContent = signal;
-            intelRiskPillsEl.appendChild(pill);
-          });
+        // Extract entities from extracted_data
+        const extractedData = md.extracted_data || {};
+        const phishingLinks = extractedData.phishingLinks || [];
+        const upiIds = extractedData.upiIds || [];
+        const phoneNumbers = extractedData.phoneNumbers || [];
+        const bankAccounts = extractedData.bankAccounts || [];
+        const suspiciousKeywords = extractedData.suspiciousKeywords || "";
+
+        // Parse keywords (split by comma or space)
+        const keywordArray = suspiciousKeywords
+          ? suspiciousKeywords.split(/[,\s]+/).filter(k => k.trim().length > 0)
+          : [];
+
+        // Helper function to populate a list
+        function populateList(listEl, items, emptyMessage = "None detected") {
+          listEl.innerHTML = "";
+          if (items.length === 0) {
+            const emptyDiv = document.createElement("div");
+            emptyDiv.className = "intel-list-item";
+            emptyDiv.style.opacity = "0.7";
+            emptyDiv.textContent = emptyMessage;
+            listEl.appendChild(emptyDiv);
+          } else {
+            items.forEach((item) => {
+              const li = document.createElement("div");
+              li.className = "intel-list-item";
+              li.textContent = item;
+              li.style.wordBreak = "break-all";
+              listEl.appendChild(li);
+            });
+          }
         }
+
+        // Populate each entity list
+        populateList(intelPhishingListEl, phishingLinks, "None detected");
+        populateList(intelUpiListEl, upiIds, "None detected");
+        populateList(intelPhoneListEl, phoneNumbers, "None detected");
+        populateList(intelBankListEl, bankAccounts, "None detected");
+        populateList(intelKeywordListEl, keywordArray, "None detected");
+
+        // Update agent notes
+        const agentNotes = md.agentNotes || "";
+        if (agentNotes && agentNotes.trim()) {
+          intelAgentNotesEl.innerHTML = "";
+          const noteDiv = document.createElement("div");
+          noteDiv.className = "intel-list-item";
+          noteDiv.style.borderBottom = "none";
+          noteDiv.style.whiteSpace = "pre-wrap";
+          noteDiv.textContent = agentNotes;
+          intelAgentNotesEl.appendChild(noteDiv);
+        } else {
+          intelAgentNotesEl.innerHTML =
+            '<div class="intel-list-item" style="opacity:0.7;">No notes available.</div>';
+        }
+
+        // Risk signals section removed
       } catch (err) {
         console.error("Error while fetching metadata:", err);
-        intelEntitiesListEl.innerHTML =
-          '<div class="intel-list-item" style="opacity:0.7;">Failed to load metadata.</div>';
       }
     }
 
