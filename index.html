@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agentic Honeypot – Scam Session</title>
+  <title>Agentic Honey-Pot for Scam Detection & Intelligence Extraction</title>
   <style>
     :root {
       --bg: #f5f7fb;
@@ -58,7 +58,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       align-items: center;
-      background: linear-gradient(90deg, #ffffff, #f9fafb);
+      background: #ffffff;
       gap: 16px;
     }
 
@@ -357,7 +357,7 @@
       display: flex;
       flex-direction: column;
       gap: 0;
-      align-items: stretch;
+      align-items: center;
       box-sizing: border-box;
       min-width: 0;
       overflow: hidden;
@@ -846,13 +846,12 @@
     <!-- Main App Header -->
     <header class="app-header">
       <div class="app-title">
-        <div class="app-title-main">Agentic Honeypot – Live Scam Session</div>
-        <div class="app-title-sub">AI engages the scammer while the analyst observes in real time.</div>
+        <div class="app-title-main">Agentic Honey-Pot for Scam Detection & Intelligence Extraction</div>
       </div>
       <div style="display:flex; align-items:flex-start; gap:8px;">
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
           <div class="session-pill">
-            <span class="key">Session</span>
+            <span class="key">Session ID:</span>
             <input id="session-id-input" type="text" aria-label="Session ID" autocomplete="off" />
           </div>
           <div class="session-error" id="session-id-error" style="display:none;">
@@ -862,7 +861,7 @@
         <button class="intel-toggle" id="intel-header-toggle" type="button" title="Open Intelligence Panel"
           aria-label="Open Intelligence Panel">
           <span class="symbol" aria-hidden="true">≡</span>
-          <span>Intelligence</span>
+          <span>Extracted Intelligence</span>
         </button>
       </div>
     </header>
@@ -879,14 +878,14 @@
             </div>
             <div class="phone-meta">
               <div>Channel: <span id="meta-channel">SMS</span></div>
-              <div>ID: <span id="meta-session-short"></span></div>
             </div>
           </header>
 
           <div class="chat-container" id="scammer-chat">
             <div class="messages" id="scammer-messages">
               <div class="bubble-system">
-                This view represents what the scammer sees. Messages you send from here will be handled by the AI agent.
+                This view represents what the scammer sees. Messages you send from here will be handled by Scam
+                Detection Service.
               </div>
             </div>
           </div>
@@ -907,12 +906,11 @@
               </div>
               <div class="composer-row">
                 <button class="attach-button" id="attach-button" title="Attach image" aria-label="Attach image">
-                  Attach <span class="attach-button-symbol" aria-hidden="true">+</span>
+                  <span class="attach-button-symbol" aria-hidden="true">+</span>
                 </button>
                 <input type="file" id="scammer-image-input" accept="image/*" style="display: none" />
                 <div class="input-shell">
-                  <input id="scammer-input" type="text" placeholder="Type a scam message the agent should respond to…"
-                    autocomplete="off" />
+                  <input id="scammer-input" type="text" placeholder="Type a message..." autocomplete="off" />
                 </div>
                 <button class="send-button" id="send-button" aria-label="Send message">
                   <span>Send</span>
@@ -930,13 +928,13 @@
           <div class="phone-notch"></div>
           <header class="phone-header analyst">
             <div class="phone-title">
-              <div class="phone-title-main">User / Analyst View</div>
-              <div class="phone-title-sub">Read-only mirrored honeypot session</div>
+              <div class="phone-title-main">User Device</div>
+              <div class="phone-title-sub">Simulated user endpoint</div>
             </div>
             <div class="phone-meta">
               <div class="status-indicator" id="poll-status">
                 <span class="status-dot"></span>
-                <span class="status-text">Live sync</span>
+                <span class="status-text">Detecting</span>
               </div>
             </div>
           </header>
@@ -944,14 +942,15 @@
           <div class="chat-container" id="analyst-chat">
             <div class="messages" id="analyst-messages">
               <div class="bubble-system">
-                The analyst sees the full conversation evolve in real time without interacting directly with the
+                User sees the full conversation evolve in real time without interacting directly with the
                 scammer.
               </div>
             </div>
           </div>
 
           <footer class="chat-footer readonly">
-            Read-only console – outbound messages are disabled.
+            Read-only. Reply disabled.
+            <br></br>
           </footer>
         </div>
       </section>
@@ -1193,7 +1192,7 @@
 
       const senderLabel = document.createElement("span");
       senderLabel.className = "sender-label";
-      senderLabel.textContent = sender === "scammer" ? "Scammer" : "AI Agent";
+      senderLabel.textContent = sender === "scammer" ? "Scammer" : "User";
 
       const tsLabel = document.createElement("span");
       tsLabel.className = "timestamp";
@@ -1270,7 +1269,7 @@
         text.textContent = "Sending…";
       } else {
         dot.classList.remove("loading");
-        text.textContent = "Live sync";
+        text.textContent = "Detecting";
       }
       updateSendEnabled();
     }
@@ -1290,7 +1289,7 @@
       } else {
         dot.style.background = "#10b981";
         dot.style.boxShadow = "0 0 0 3px rgba(16, 185, 129, 0.15)";
-        text.textContent = "Live sync";
+        text.textContent = "Detecting";
       }
     }
 
@@ -1663,7 +1662,7 @@
       scammerInput.value = "";
       sendScammerMessage(text);
       if (!pendingImageFile && !scammerInput.value.trim()) {
-        scammerInput.placeholder = "Type a scam message the agent should respond to…";
+        scammerInput.placeholder = "Type a messag...";
       }
       updateSendEnabled();
     });
@@ -1676,7 +1675,7 @@
         scammerInput.value = "";
         sendScammerMessage(text);
         if (!pendingImageFile && !scammerInput.value.trim()) {
-          scammerInput.placeholder = "Type a scam message the agent should respond to…";
+          scammerInput.placeholder = "Type a message...";
         }
         updateSendEnabled();
       }
@@ -1686,7 +1685,7 @@
       if (scammerInput.value.trim().length > 0) {
         scammerInput.placeholder = "";
       } else if (!pendingImageFile) {
-        scammerInput.placeholder = "Type a scam message the agent should respond to…";
+        scammerInput.placeholder = "Type a message...";
       }
       updateSendEnabled();
     });
@@ -1704,7 +1703,7 @@
         imagePreviewRowEl.classList.remove("visible");
         imagePreviewThumbEl.src = "";
         imagePreviewNameEl.textContent = "";
-        scammerInput.placeholder = "Type a scam message the agent should respond to…";
+        scammerInput.placeholder = "Type a message...";
         updateSendEnabled();
         return;
       }
@@ -1737,7 +1736,7 @@
       imagePreviewNameEl.textContent = "";
       scammerImageInput.value = "";
       if (!scammerInput.value.trim()) {
-        scammerInput.placeholder = "Type a scam message the agent should respond to…";
+        scammerInput.placeholder = "Type a message...";
       }
       updateSendEnabled();
     });
@@ -1747,14 +1746,14 @@
       const labelSpan = intelToggleEl.querySelector("span:last-child");
       const symbolSpan = intelToggleEl.querySelector(".symbol");
       if (isOpen) {
-        labelSpan.textContent = "Hide Intelligence";
-        intelToggleEl.title = "Close Intelligence Panel";
-        intelToggleEl.setAttribute("aria-label", "Close Intelligence Panel");
+        labelSpan.textContent = "Hide";
+        intelToggleEl.title = "Hide";
+        intelToggleEl.setAttribute("aria-label", "Hide");
         symbolSpan.textContent = "×";
       } else {
-        labelSpan.textContent = "Intelligence";
-        intelToggleEl.title = "Open Intelligence Panel";
-        intelToggleEl.setAttribute("aria-label", "Open Intelligence Panel");
+        labelSpan.textContent = "Extracted Intelligence";
+        intelToggleEl.title = "Open";
+        intelToggleEl.setAttribute("aria-label", "Open");
         symbolSpan.textContent = "≡";
       }
     });
