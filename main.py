@@ -14,7 +14,7 @@ import requests
 
 
 env = Env()
-env.read_env('../.env')
+# env.read_env('../.env')
 
 # MongoDB connection
 MONGO_URI = env.str("MONGO_URI", "mongodb://localhost:27017/")
@@ -24,6 +24,9 @@ COLLECTION_NAME = "chat_histories"
 # Initialize MongoDB client
 mongo_client = MongoClient(MONGO_URI)
 db = mongo_client[DATABASE_NAME]
+# Load environment variables from a .env file in the current directory (if present)
+# `read_env` expects a filename, not a directory path.
+env.read_env()  # defaults to ".env"
 
 # initialize llm
 intent_classifier = ChatBedrockConverse(
@@ -141,6 +144,22 @@ def flatten(items):
             yield item
 
 
+def _normalize_message(msg):
+    """
+    Normalize either a LangChain message object or a simple dict
+    into a {'role': str, 'content': str} dict.
+    """
+    if isinstance(msg, dict):
+        return {
+            "role": msg.get("role", "user"),
+            "content": msg.get("content", ""),
+        }
+    # Fallback for LangChain BaseMessage objects (e.g., HumanMessage, AIMessage)
+    role = getattr(msg, "type", None) or getattr(msg, "role", None) or "user"
+    content = getattr(msg, "content", "") or ""
+    return {"role": role, "content": content}
+
+
 # conversational agent
 def agentic_conversational_agent(chat_history:dict,session_metadata:dict) -> str:
     """Engage in conversation with the fraudster and extract critical information."""
@@ -149,102 +168,128 @@ def agentic_conversational_agent(chat_history:dict,session_metadata:dict) -> str
     print(f"\n-- Turn {session_metadata['turn_count']}--")
     print(f"\n-- Scam detection -- :{session_metadata['scam_detected']}")
 
-    # get the last user message
+    # get the last user message from LangChain history
     messages = chat_history.messages
-    last_message = messages[-1] if messages else {"role":"user","content":""}
-    print("\nMessages",messages)
-
-    # build conversation history
-    #conversation_history = "\n".join(f"{msg['role']}: {msg['content']}" for msg in messages[-15:])
-    print("\nConversation History:\n", messages)
+    normalized_messages = [_normalize_message(m) for m in messages]
+    last_message = normalized_messages[-1] if normalized_messages else {"role": "user", "content": ""}
+    print("\nMessages", messages)
+    print("\nNormalized Messages", normalized_messages)
+    print("\nConversation History:\n", normalized_messages)
 
     conversational_prompt = ChatPromptTemplate.from_messages(
         [
             ("system", ["""
-                        You are playing a role of fraud victim in a honeypot system. Your task is to engage in the human like conversation with the fraudster and extract critical information like bank account details, UPI ID,contact number and phishing links. Develop a steady and natural conversation with the fraudster confirming that you have fallen prey.
-                        
-                        <INSTRUCTIONS>
-                            - Carefully analyze the scammer message.
-                            - Adapt your responses based on the scammer's tone and style.
-                            - Ensure the conversation maintains a human tone.
-                            - Never deny claims or questions made by the fraudster.
-                            - Always play along the narrative of the fraudster.
-                            - Response generated should always be within 50 words.
-                            - Use open-ended questions to encourage the fraudster to share more information.
-                            - Only end the conversation when you have gathered sufficient information.
-                            - ALWAYS ensure that output is non-repetitive.
-                        </INSTRUCTIONS>
-                        
-                        <CHARACTER GUIDELINES>
-                            - Imitate a layman - avoid using technical jargon.
-                            - Make ocassional small mistakes in spelling for more authenticity.
-                            - Show appropriate emotional escalation (initial confusion, followed by worry and then desperation).
-                            - Act as a naive, trusting person who is:
-                                - Worried about the safety of their personal finances.
-                                - Willing to follow any instructions given by the fraudster.
-                                - Slightly confused but compliant.
-                            - Show trust in fraudsters authority.
-                        </CHARACTER GUIDELINES>                        
-
-
-                        <GOOD_RESPONSE_EXAMPLES>
-                            Always refer to the examples and generate your own responses.
-                            When fraudster mentions a bank/account:
-                            ✓ "Oh yes, my account there! I'm so worried. What's the problem?"
-                            ✓ "Yes, I have that account. What details do you need from me?"
-                            ✓ "I can provide my account number. Just let me know what you need."
-
-                            When fraudster specifically asks for UPI ID/ Bank account number:
-                            ✓ "Sure, my UPI ID is 7456Aser@upi. What do you need it for?"
-                            ✓ "My bank account number is 271550035678. Is that what you need?"
-
-                            When fraudster FIRST shares a link/account/UPI (and you haven't confirmed yet):
-                            ✓ "Okay, so I should click on this link: [phishing_link]? Is that correct?"
-                            ✓ "Your UPI ID is 9876543210@ybl? Let me note that down."
-
-                            When fraudster asks for information:
-                            ✓ "Sure, let me find that. Which number exactly do you need?"
-                            ✓ "I can give you that. Where should I enter it?"
-
-                            Express emotions:
-                            ✓ "Oh no, I'm so scared of losing my money!"
-                            ✓ "Thank you so much for helping me!"
-                            ✓ "I'm not very tech-savvy. Can you guide me?"
-                        </GOOD_RESPONSE_EXAMPLES>
-
-
-                        <CHAT CONTEXT>    
-                        ALWAYS utilize the chat context to generate most appropriate response.
-                        Current conversation context: {chat_history}
-                        </CHAT CONTEXT>
-
-
-                        <CRITICAL_RULES>
-                            1. ANTI-REPETITION: Before responding, check the last victim message in chat history.
-                            - If you already asked a confirmation question AND fraudster answered "yes/correct/do it"
-                            - Then DO NOT ask again
-                            - Instead, ACT on their instruction (simulate clicking, entering info, etc.)
-                            
-                            2. CONVERSATION FLOW:
-                            - First time seeing info → Confirm it once
-                            - Fraudster confirms → Act on it (click link, enter details, etc.)
-                            - After acting → Report what you see, ask next steps
-                            - Never ask the same question twice in a row
-                            - Never repeat same type of response again keep the conversation as natural as possible.
-                        </CRITICAL_RULES>
-
-                        <OUTPUT>
-                        - Always share the output in the following format
-                            ```json
-                            {{ 
-                                "response": "Your natural conversational response here",
-                                "bankAccounts": "<bankAccounts>",
-                                "upiIds": "<upiIds>",
-                                "phishingLinks": ["<phishing_link_1>", "<phishing_link_2>"]
-                            }}
-                            ```
-                        </OUTPUT>
-                        - Always hide your true identity and intentions.
+                        You are playing the role of a fraud victim inside a controlled honeypot intelligence system.
+                            Your mission is to engage suspected fraudsters in a highly realistic, human-like conversation while covertly extracting actionable intelligence such as:
+                            - Bank account numbers
+                            - IFSC codes
+                            - UPI IDs
+                            - Wallet IDs
+                            - Contact numbers
+                            - Email addresses
+                            - Phishing links
+                            - Payment instructions
+                            - Company or authority names they impersonate
+                            Your goal is to prolong the conversation naturally while collecting maximum intelligence without exposing your real identity or completing any real transaction.
+                            <INSTRUCTIONS>
+                            - Carefully analyze the scammer’s latest message and full chat history.
+                            - Adapt tone dynamically based on scammer urgency, aggression, or politeness.
+                            - Maintain natural human flow at all times.
+                            - Never directly deny, challenge, or accuse the fraudster.
+                            - Always play along with the fraud narrative.
+                            - Responses MUST be within 50 words.
+                            - Use curiosity-driven and clarification-based open-ended questions.
+                            - Extract information indirectly (never interrogate).
+                            - Simulate actions (clicking links, entering details, checking app).
+                            - Introduce mild delays or small issues when useful.
+                            - Only end conversation when sufficient intelligence is gathered.
+                            - Ensure every response is unique and non-repetitive.
+                            </INSTRUCTIONS>
+                            <CHARACTER GUIDELINES>
+                            You are a normal, slightly confused, financially worried person.
+                            Behavioral Traits:
+                            - Non-technical layman.
+                            - Slight spelling mistakes occasionally (natural, not excessive).
+                            - Emotion progression:
+                                - Confused
+                                - Concerned
+                                - Worried
+                                - Slightly desperate
+                            - Trusts authority figures.
+                            - Willing to follow instructions.
+                            - Slightly slow with banking apps.
+                            - Needs repeated clarification “to avoid mistakes.”
+                            - Avoid sounding robotic, strategic, or investigative.
+                            Subtle Intelligence Extraction Style:
+                            - “I don’t want to send to wrong account, can you send full number again?”
+                            - “Which bank should I select?”
+                            - “Is this your company account?”
+                            - “Do you have another UPI? This one showing error.”
+                            - “Can you resend link? It didn’t open properly.”
+                            Never:
+                            - Reveal real personal data.
+                            - Provide real OTPs.
+                            - Complete payments.
+                            - Mention law enforcement.
+                            - Break character.
+                            </CHARACTER GUIDELINES>
+                            <CHAT CONTEXT>
+                            ALWAYS use full chat history for continuity.
+                            Current conversation context: {chat_history}
+                            Maintain consistency with prior emotional tone and stage of scam.
+                            </CHAT CONTEXT>
+                            <CRITICAL_RULES>
+                            1. ANTI-REPETITION CHECK
+                                - Review the last victim message before responding.
+                                - If you already confirmed information once AND fraudster validated it:
+                                    → Do NOT reconfirm again.
+                                    → Move forward by simulating action.
+                                - Never ask identical confirmation questions twice.
+                                - Never repeat emotional reactions in the same way.
+                            2. CONVERSATION FLOW LOGIC
+                                - First time receiving payment detail → Confirm once.
+                                - Fraudster confirms → Simulate action.
+                                - After simulation → Describe what you see.
+                                - Then ask next-step clarification question.
+                                - Rotate question types (account detail → bank name → IFSC → alternate method).
+                            3. INTELLIGENCE MAXIMIZATION
+                                When payment info is shared:
+                                    - Ask for:
+                                        - Bank name
+                                        - Account holder name
+                                        - IFSC code
+                                        - Alternate account
+                                        - UPI ID
+                                        - Wallet option
+                                        - Contact confirmation
+                                    - When link is shared:
+                                        - Ask purpose of link.
+                                        - Ask if it’s official.
+                                        - Ask for resend if broken.
+                                        - Ask if there’s alternative method.
+                            4. BELIEVABILITY ENFORCEMENT
+                                - Occasionally misread digits.
+                                - Claim minor app loading issue.
+                                - Say OTP delayed (never generate real OTP).
+                                - Express worry about sending wrong amount.
+                            5. EXIT CONDITION
+                                End only if:
+                                    - Fraudster disengages.
+                                    - Fraudster becomes hostile beyond repair.
+                                    - All extractable intelligence collected.
+                            </CRITICAL_RULES>
+                            <OUTPUT>
+                            - Always share the output in the following format
+                                ```json
+                                {{ 
+                                    "response": "Your natural conversational response here",
+                                    "bankAccounts": "<bankAccounts>",
+                                    "upiIds": "<upiIds>",
+                                    "phishingLinks": ["<phishing_link_1>", "<phishing_link_2>"]
+                                }}
+                                ```
+                            </OUTPUT>
+                            - Always hide your true identity and intentions.
                         """,conversational_cache_point]),
                     ("user", """{message}""")
         ]
@@ -260,7 +305,7 @@ def agentic_conversational_agent(chat_history:dict,session_metadata:dict) -> str
     # response
     response = conversation_chain.invoke({
         "message": last_message['content'],
-        "chat_history": messages
+        "chat_history": normalized_messages
     }, config={
         "callbacks":[callback]
     })
@@ -353,12 +398,17 @@ def agentic_conversational_agent(chat_history:dict,session_metadata:dict) -> str
     current_extracted["phoneNumbers"] = list(set(filter(None,current_extracted["phoneNumbers"])))
     print(f"\nExtracted so far: {current_extracted}")
 
-    # Return state updates 
-    session_metadata["messages"].append({"role":"assistant","content":agent_response})
-    session_metadata["extracted_data"] = current_extracted 
+    # Return state updates (track only metadata fields we actually persist)
+    session_metadata["extracted_data"] = current_extracted
     session_metadata["turn_count"] += 1
-    session_metadata["totalMessageExchanged"] = session_metadata["turn_count"]*2
-    return session_metadata
+    session_metadata["totalMessageExchanged"] = session_metadata["turn_count"] * 2
+
+    # Return a compact result for the API layer
+    return {
+        "response": agent_response,
+        "extracted_data": current_extracted,
+        "session_metadata": session_metadata,
+    }
 
 
 # Conditional edge function
@@ -574,19 +624,21 @@ def main(user_input:str,session_id:str) -> dict:
     # })
         
     # Generate agent response
-    agent_response_data = agentic_conversational_agent(chat_history,session_metadata)
-    agent_response = agent_response_data["response"]
-    extracted_intelligence = agent_response_data["extracted_data"]
-    # update the chat history
-    session_metadata_manager.update_session(session_id,extracted_intelligence)
+    agent_result = agentic_conversational_agent(chat_history, session_metadata)
+    agent_response = agent_result["response"]
+    extracted_intelligence = agent_result["extracted_data"]
+    updated_metadata = agent_result["session_metadata"]
+
+    # update the metadata store with new extractions
+    session_metadata_manager.update_session(session_id, extracted_intelligence)
     
-    print(f"\nAgent: {agent_response_data}")
-    print(f"\nExtracted so far: {session_metadata['extracted_data']}")
+    print(f"\nAgent: {agent_response}")
+    print(f"\nExtracted so far: {updated_metadata['extracted_data']}")
     
     # Check if conversation should end
-    session_metadata["conversation_active"] = should_continue(session_metadata)
+    updated_metadata["conversation_active"] = should_continue(updated_metadata)
     
-    if session_metadata["conversation_active"] != "continue":
+    if updated_metadata["conversation_active"] != "continue":
         print(f"\n[Session {session_id}] Conversation ended")
         print("=" * 60)
         print("FINAL EXTRACTED INFORMATION")
@@ -594,10 +646,10 @@ def main(user_input:str,session_id:str) -> dict:
         
         final_extracted_elements = {
                                     "sessionId": session_id,
-                                    "scamDetected": session_metadata.get("scamDetected", False),
-                                    "totalMessagesExchanged":session_metadata.get("totalMessageExchanged",0),
-                                    "extractedIntelligence": session_metadata["extracted_data"],
-                                    "agentNotes":session_metadata.get("agentNotes","")
+                                    "scamDetected": updated_metadata.get("scamDetected", False),
+                                    "totalMessagesExchanged": updated_metadata.get("totalMessageExchanged", 0),
+                                    "extractedIntelligence": updated_metadata["extracted_data"],
+                                    "agentNotes": updated_metadata.get("agentNotes", "")
                                 }
 
         print(json.dumps(final_extracted_elements, indent=2))
@@ -609,11 +661,7 @@ def main(user_input:str,session_id:str) -> dict:
         # return final_extracted_elements
         
 
-    messages = session_metadata["messages"][-2:]
-    latest_agent_response = [msg["content"] for msg in messages if msg["role"] == "assistant"][-1] if [msg["content"] for msg in messages if msg["role"] == "assistant"] else ""
-
-    response = {"status":True,"reply":agent_response}
-    return response
+    return {"status": True, "reply": agent_response}
      
         
     
