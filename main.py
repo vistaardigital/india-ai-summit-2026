@@ -3,7 +3,7 @@ import json
 import regex as re
 from environs import Env 
 from langchain_aws import ChatBedrockConverse
-from langchain_core.prompts import ChatPromptTemplate 
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder 
 from langchain_core.chat_history import InMemoryChatMessageHistory  
 from langchain_core.output_parsers import StrOutputParser 
 from langchain_core.callbacks import UsageMetadataCallbackHandler
@@ -124,6 +124,7 @@ def detect_fraud_message() -> str:
             [
                 """
                 You are a expert fraud message detector. Your task is to classify whether the following message is fraud or genuine message and capture the suspicious words which highlights the fraud.
+                If an image is provided, analyze the text visible in the image (OCR) and visual elements (like fake logos, QR codes) to detect fraud.
                 Always share your explanation within 50 words.
                 <OUTPUT>
                 Always give the final output in the below format
@@ -137,7 +138,7 @@ def detect_fraud_message() -> str:
                 intent_cache_point
             ]
         ),
-        ("user", """{message}""")
+        MessagesPlaceholder(variable_name="messages")
     ])
 
     intent_prompt_chain = (intent_prompt | intent_classifier | StrOutputParser())
@@ -333,7 +334,7 @@ def agentic_conversational_agent(chat_history:dict, session_metadata:dict) -> st
                     """, conversational_cache_point
                 ]
             ),
-            ("user", """{message}""")
+            MessagesPlaceholder(variable_name="messages")
         ]
     )
     conversation_chain = (
@@ -342,10 +343,28 @@ def agentic_conversational_agent(chat_history:dict, session_metadata:dict) -> st
         | StrOutputParser()
     )
 
+    # Sanitize history for system prompt context (convert complex/image content to text summary)
+    sanitized_history = []
+    for msg in normalized_messages:
+        content = msg.get("content")
+        if isinstance(content, list):
+            text_parts = []
+            for item in content:
+                if isinstance(item, dict) and item.get("type") == "text":
+                    text_parts.append(item.get("text", ""))
+                elif isinstance(item, dict) and (item.get("type") == "image_url" or item.get("type") == "image"):
+                    text_parts.append("[Image Data]")
+            msg_copy = msg.copy()
+            msg_copy["content"] = " ".join(text_parts)
+            sanitized_history.append(msg_copy)
+        else:
+            sanitized_history.append(msg)
+
     # Capture the response
+    current_content = last_message['content']
     message_with_history = {
-        "message": last_message['content'],
-        "chat_history": normalized_messages
+        "chat_history": sanitized_history,
+        "messages": [HumanMessage(content=current_content)]
     }
     conv_config = {
         "callbacks":[callback]
@@ -362,8 +381,9 @@ def agentic_conversational_agent(chat_history:dict, session_metadata:dict) -> st
     # print(f"- Parsed JSON response: {parsed_response}")
     response_malicious_intelligence = {}
     for key in ['bankAccounts', 'upiIds', 'phishingLinks', 'phoneNumbers']:
-        if isinstance(parsed_response[key], list):
-            response_malicious_intelligence[key] = [item.strip() for item in parsed_response[key]]
+        items = parsed_response.get(key, [])
+        if isinstance(items, list):
+            response_malicious_intelligence[key] = [item.strip() for item in items]
     print(f"- Extracted malicious intelligence from AI response:\n {response_malicious_intelligence}")
     existing_malicious_intelligence = session_metadata.get("extracted_data", {
         "bankAccounts": [],
@@ -541,15 +561,29 @@ def get_chat_history(session_id:str):
 # *** MongoDB Section - Start ***
 
 # 1. Function calling starts from here
-def main(user_input:str,session_id:str) -> dict:
+def main(user_input:str,session_id:str, user_image:str = None) -> dict:
     print("------------------ Initiating Honeypot Detection & Conversation ------------------")
     """Runs the entire agentic system from detection to conversational flows"""
     if not session_metadata_manager.get_session(session_id):
         # 2. Detect if its a fraud message or not
         print("1. New Session initiating checks for Fraud Detection.")
+        # Prepare content for detection
+        if user_image:
+             if user_image.startswith("data:"):
+                 img_data = user_image
+             else:
+                 img_data = f"data:image/jpeg;base64,{user_image}"
+             
+             detection_content = [
+                {"type": "text", "text": user_input or " "},
+                {"type": "image_url", "image_url": {"url": img_data}}
+             ]
+        else:
+             detection_content = user_input or " "
+
         intent_detector = detect_fraud_message()
         result = intent_detector.invoke(
-            user_input, 
+            {"messages": [HumanMessage(content=detection_content)]}, 
             config={
                 "configurable": {
                     "session_id": session_id
@@ -603,8 +637,21 @@ def main(user_input:str,session_id:str) -> dict:
     session_metadata = session_metadata_manager.get_session(session_id)
 
     # Add the scammer/fraudster message to the chat history
-    print(f"- Fraudster incoming message: '{user_input}'")
-    chat_history.add_user_message(user_input)
+    print(f"- Fraudster incoming message: '{user_input}' (Image present: {bool(user_image)})")
+    if user_image:
+        if user_image.startswith("data:"):
+            img_data = user_image
+        else:
+            img_data = f"data:image/jpeg;base64,{user_image}"
+            
+        user_content = [
+            {"type": "text", "text": user_input or " "},
+            {"type": "image_url", "image_url": {"url": img_data}}
+        ]
+        chat_history.add_message(HumanMessage(content=user_content))
+    else:
+        user_content = user_input
+        chat_history.add_user_message(user_input)
         
     print("- Chat History fetched", len(chat_history.messages))
     print("2. Generating agentic response based on chat history")

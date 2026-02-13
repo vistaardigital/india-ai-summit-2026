@@ -96,10 +96,12 @@ async def extract_honeypot_data(request:MessageRequest, x_api_key:str=Header(...
         validate_session_id(request.sessionId)
 
         # call the main function with the extracted data
-        user_message = request.message["text"]
+        user_message = request.message.get("text")
+        user_image = request.message.get("image")
+        print(f"DEBUG: user_image type={type(user_image)}, len={len(str(user_image)) if user_image else 0}")
         session_id = request.sessionId
 
-        response =  await asyncio.get_event_loop().run_in_executor(None, main, user_message, session_id)
+        response =  await asyncio.get_event_loop().run_in_executor(None, main, user_message, session_id, user_image)
         
         return JSONResponse(content=response, status_code=status.HTTP_200_OK)
     except Exception as e:

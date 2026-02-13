@@ -275,15 +275,22 @@
       animation: fadeInUp 160ms ease-out;
     }
 
-    /* Alignment – both views: scammer → right, agent → left */
-    #scammer-panel .message-row.scammer,
-    #analyst-panel .message-row.scammer {
+    /* Scammer Device: Scammer (Me) → Right, Agent (Them) → Left */
+    #scammer-panel .message-row.scammer {
       justify-content: flex-end;
     }
 
-    #scammer-panel .message-row.agent,
-    #analyst-panel .message-row.agent {
+    #scammer-panel .message-row.agent {
       justify-content: flex-start;
+    }
+
+    /* User Device: Scammer (Them) → Left, User/Agent (Me) → Right */
+    #analyst-panel .message-row.scammer {
+      justify-content: flex-start;
+    }
+
+    #analyst-panel .message-row.agent {
+      justify-content: flex-end;
     }
 
     .bubble {
@@ -309,6 +316,17 @@
       background: var(--bubble-agent);
       color: var(--text-main);
       border-bottom-left-radius: 4px;
+    }
+
+    /* Fix bubble shapes for User Device (inverted alignment) */
+    #analyst-panel .bubble-scammer {
+      border-bottom-right-radius: 14px;
+      border-bottom-left-radius: 4px;
+    }
+
+    #analyst-panel .bubble-agent {
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 4px;
     }
 
     .bubble-system {
@@ -1391,14 +1409,7 @@
 
       setSendingState(true);
 
-      const imagePayload =
-        pendingImageFile != null
-          ? {
-            name: pendingImageFile.name,
-            size: pendingImageFile.size,
-            type: pendingImageFile.type,
-          }
-          : null;
+      const imagePayload = pendingImageFile != null ? pendingImagePreviewUrl : null;
 
       const payload = {
         sessionId: currentSessionId,
