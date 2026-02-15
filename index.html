@@ -33,10 +33,12 @@
       background: radial-gradient(circle at top left, #eef2ff 0, #f9fafb 40%, #f5f5ff 100%);
       color: var(--text-main);
       height: 100vh;
+      height: 100dvh;
       display: flex;
       align-items: stretch;
       justify-content: center;
       padding: 16px;
+      overflow: hidden;
     }
 
     .app-shell {
@@ -157,6 +159,7 @@
       grid-template-columns:
         minmax(0, var(--sample-panel-width)) minmax(0, 1fr) minmax(0, 1fr) minmax(0, var(--intel-panel-width));
       min-height: 0;
+      overflow: hidden;
       transition: grid-template-columns 240ms ease-in-out;
     }
 
@@ -1051,207 +1054,206 @@
       </div>
     </header>
 
-    <div style="position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden;">
-      <main class="app-main intel-open sample-open" id="main-container">
-        <!-- Sample Messages Panel -->
-        <section class="panel" id="sample-panel">
-          <div class="sample-header">Sample Messages</div>
-          <div class="sample-content">
-            <div class="sample-card">
-              <div class="sample-text">Your KYC is pending and your bank account ending with WBC***134 will be blocked
-                today. Verify immediately at https://secure-update-pay.com or contact support at +919876543210. You can
-                also send the verification fee to payverify@upi to avoid suspension.</div>
-              <button class="test-btn">
-                <span>Test</span>
-              </button>
-            </div>
-            <div class="sample-card">
-              <div class="sample-text">Congratulations. Aapko premium laptop offer ke liye select kiya gaya hai.
-                 Offer confirm karne ke liye sirf ₹1,599 ka processing fee pay karna hoga.
-                 Confirm karne ke liye yahan click karein: https://claim-reward.example/offer</div>
-              <button class="test-btn">
-                <span>Test</span>
-              </button>
-            </div>
 
+    <main class="app-main intel-open sample-open" id="main-container">
+      <!-- Sample Messages Panel -->
+      <section class="panel" id="sample-panel">
+        <div class="sample-header">Sample Messages</div>
+        <div class="sample-content">
+          <div class="sample-card">
+            <div class="sample-text">Your KYC is pending and your bank account ending with WBC***134 will be blocked
+              today. Verify immediately at https://secure-update-pay.com or contact support at +919876543210. You can
+              also send the verification fee to payverify@upi to avoid suspension.</div>
+            <button class="test-btn">
+              <span>Test</span>
+            </button>
+          </div>
+          <div class="sample-card">
+            <div class="sample-text">Congratulations. Aapko premium laptop offer ke liye select kiya gaya hai.
+               Offer confirm karne ke liye sirf ₹1,599 ka processing fee pay karna hoga.
+               Confirm karne ke liye yahan click karein: https://claim-reward.example/offer</div>
+            <button class="test-btn">
+              <span>Test</span>
+            </button>
           </div>
 
-        </section>
-
-        <!-- Scammer Screen -->
-        <section class="panel" id="scammer-panel">
-          <div class="phone-frame">
-            <div class="phone-notch"></div>
-            <header class="phone-header scammer">
-              <div class="phone-title">
-                <div class="phone-title-main">Scammer Device</div>
-                <div class="phone-title-sub">Simulated fraudulent endpoint</div>
-              </div>
-              <div class="phone-meta">
-                <div>Channel: <span id="meta-channel">SMS</span></div>
-              </div>
-            </header>
-
-            <div class="chat-container" id="scammer-chat">
-              <div class="messages" id="scammer-messages">
-                <div class="bubble-system">
-                  This view represents what the scammer sees. Messages you send from here will be handled by Scam
-                  Detection Service.
-                </div>
-              </div>
-            </div>
-
-            <footer class="chat-footer">
-              <div class="composer">
-                <div class="image-preview-row" id="image-preview-row">
-                  <div class="image-chip">
-                    <img id="image-preview-thumb" class="image-chip-thumb" alt="attached image preview" />
-                    <div class="image-chip-text">
-                      <span class="image-chip-name" id="image-preview-name"></span>
-                      <button type="button" class="image-chip-remove" id="image-preview-remove" title="Remove image"
-                        aria-label="Remove attached image">
-                        ×
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <div class="composer-row">
-                  <button class="attach-button" id="attach-button" title="Attach image" aria-label="Attach image">
-                    <span class="attach-button-symbol" aria-hidden="true">+</span>
-                  </button>
-                  <input type="file" id="scammer-image-input" accept="image/*" style="display: none" />
-                  <div class="input-shell">
-                    <input id="scammer-input" type="text" placeholder="Type a message..." autocomplete="off" />
-                  </div>
-                  <button class="send-button" id="send-button" aria-label="Send message">
-                    <span>Send</span>
-                    <span class="send-button-symbol" aria-hidden="true">→</span>
-                  </button>
-                </div>
-              </div>
-            </footer>
-          </div>
-        </section>
-
-        <!-- Analyst Screen -->
-        <section class="panel" id="analyst-panel">
-          <div class="phone-frame">
-            <div class="phone-notch"></div>
-            <header class="phone-header analyst">
-              <div class="phone-title">
-                <div class="phone-title-main">User Device</div>
-                <div class="phone-title-sub">Simulated user endpoint</div>
-              </div>
-              <div class="phone-meta">
-                <div class="status-indicator" id="poll-status">
-                  <span class="status-dot"></span>
-                  <span class="status-text">Detecting</span>
-                </div>
-              </div>
-            </header>
-
-            <div class="chat-container" id="analyst-chat">
-              <div class="messages" id="analyst-messages">
-                <div class="bubble-system">
-                  User sees the full conversation evolve in real time without interacting directly with the
-                  scammer.
-                </div>
-              </div>
-            </div>
-
-            <footer class="chat-footer readonly">
-              Read-only. Reply disabled.
-              <br></br>
-            </footer>
-          </div>
-        </section>
-
-        <!-- Intelligence Sidebar -->
-        <section class="panel" id="intel-panel">
-          <div class="intel-panel-inner">
-            <div class="intel-header">
-              <div class="intel-title">Honeypot Intelligence</div>
-              <div class="intel-subtitle">Session-level insights extracted from the conversation.</div>
-            </div>
-
-            <div class="intel-section">
-              <div class="intel-section-title">Session</div>
-              <div class="intel-kv">
-                <span class="key">Session ID</span>
-                <span id="intel-session-id" style="font-family: monospace; font-size: 10px;">–</span>
-              </div>
-              <div class="intel-kv">
-                <span class="key">Channel</span>
-                <span id="intel-channel">SMS</span>
-              </div>
-            </div>
-
-            <div class="intel-section">
-              <div class="intel-section-title">Detection Status</div>
-              <div class="intel-kv">
-                <span class="key">Scam Detected</span>
-                <span id="intel-scam-detected" style="font-weight: 600;">–</span>
-              </div>
-            </div>
-
-            <div class="intel-section">
-              <div class="intel-section-title">Phishing Links</div>
-              <div class="intel-list" id="intel-phishing-list" style="max-height: 100px;">
-                <div class="intel-list-item" style="opacity:0.7;">None detected</div>
-              </div>
-            </div>
-
-            <div class="intel-section">
-              <div class="intel-section-title">UPI IDs</div>
-              <div class="intel-list" id="intel-upi-list" style="max-height: 100px;">
-                <div class="intel-list-item" style="opacity:0.7;">None detected</div>
-              </div>
-            </div>
-
-            <div class="intel-section">
-              <div class="intel-section-title">Phone Numbers</div>
-              <div class="intel-list" id="intel-phone-list" style="max-height: 100px;">
-                <div class="intel-list-item" style="opacity:0.7;">None detected</div>
-              </div>
-            </div>
-
-            <div class="intel-section">
-              <div class="intel-section-title">Bank Accounts</div>
-              <div class="intel-list" id="intel-bank-list" style="max-height: 100px;">
-                <div class="intel-list-item" style="opacity:0.7;">None detected</div>
-              </div>
-            </div>
-
-            <div class="intel-section">
-              <div class="intel-section-title">Suspicious Keywords</div>
-              <div class="intel-list" id="intel-keyword-list" style="max-height: 100px;">
-                <div class="intel-list-item" style="opacity:0.7;">None detected</div>
-              </div>
-            </div>
-
-            <div class="intel-section">
-              <div class="intel-section-title">Agent Notes</div>
-              <div class="intel-list" id="intel-agent-notes" style="max-height: 120px;">
-                <div class="intel-list-item" style="opacity:0.7;">No notes available.</div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <!-- Footer -->
-      <footer class="app-footer">
-        <div class="footer-text">
-          <span>Developed by</span>
-          <a href="https://vistaardigital.com/" target="_blank" rel="noopener noreferrer" class="footer-link">Vistaar
-            Digital</a>
         </div>
-        <a href="https://vistaardigital.com/" target="_blank" rel="noopener noreferrer" class="footer-link">
-          <img src="https://vistaardigital.com/app/uploads/2023/02/vistaar-logo-hor-highres.png" alt="Vistaar Digital"
-            class="footer-logo" />
-        </a>
-      </footer>
-    </div>
+
+      </section>
+
+      <!-- Scammer Screen -->
+      <section class="panel" id="scammer-panel">
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <header class="phone-header scammer">
+            <div class="phone-title">
+              <div class="phone-title-main">Scammer Device</div>
+              <div class="phone-title-sub">Simulated fraudulent endpoint</div>
+            </div>
+            <div class="phone-meta">
+              <div>Channel: <span id="meta-channel">SMS</span></div>
+            </div>
+          </header>
+
+          <div class="chat-container" id="scammer-chat">
+            <div class="messages" id="scammer-messages">
+              <div class="bubble-system">
+                This view represents what the scammer sees. Messages you send from here will be handled by Scam
+                Detection Service.
+              </div>
+            </div>
+          </div>
+
+          <footer class="chat-footer">
+            <div class="composer">
+              <div class="image-preview-row" id="image-preview-row">
+                <div class="image-chip">
+                  <img id="image-preview-thumb" class="image-chip-thumb" alt="attached image preview" />
+                  <div class="image-chip-text">
+                    <span class="image-chip-name" id="image-preview-name"></span>
+                    <button type="button" class="image-chip-remove" id="image-preview-remove" title="Remove image"
+                      aria-label="Remove attached image">
+                      ×
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="composer-row">
+                <button class="attach-button" id="attach-button" title="Attach image" aria-label="Attach image">
+                  <span class="attach-button-symbol" aria-hidden="true">+</span>
+                </button>
+                <input type="file" id="scammer-image-input" accept="image/*" style="display: none" />
+                <div class="input-shell">
+                  <input id="scammer-input" type="text" placeholder="Type a message..." autocomplete="off" />
+                </div>
+                <button class="send-button" id="send-button" aria-label="Send message">
+                  <span>Send</span>
+                  <span class="send-button-symbol" aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+      <!-- Analyst Screen -->
+      <section class="panel" id="analyst-panel">
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <header class="phone-header analyst">
+            <div class="phone-title">
+              <div class="phone-title-main">User Device</div>
+              <div class="phone-title-sub">Simulated user endpoint</div>
+            </div>
+            <div class="phone-meta">
+              <div class="status-indicator" id="poll-status">
+                <span class="status-dot"></span>
+                <span class="status-text">Detecting</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="chat-container" id="analyst-chat">
+            <div class="messages" id="analyst-messages">
+              <div class="bubble-system">
+                User sees the full conversation evolve in real time without interacting directly with the
+                scammer.
+              </div>
+            </div>
+          </div>
+
+          <footer class="chat-footer readonly">
+            Read-only. Reply disabled.
+            <br></br>
+          </footer>
+        </div>
+      </section>
+
+      <!-- Intelligence Sidebar -->
+      <section class="panel" id="intel-panel">
+        <div class="intel-panel-inner">
+          <div class="intel-header">
+            <div class="intel-title">Honeypot Intelligence</div>
+            <div class="intel-subtitle">Session-level insights extracted from the conversation.</div>
+          </div>
+
+          <div class="intel-section">
+            <div class="intel-section-title">Session</div>
+            <div class="intel-kv">
+              <span class="key">Session ID</span>
+              <span id="intel-session-id" style="font-family: monospace; font-size: 10px;">–</span>
+            </div>
+            <div class="intel-kv">
+              <span class="key">Channel</span>
+              <span id="intel-channel">SMS</span>
+            </div>
+          </div>
+
+          <div class="intel-section">
+            <div class="intel-section-title">Detection Status</div>
+            <div class="intel-kv">
+              <span class="key">Scam Detected</span>
+              <span id="intel-scam-detected" style="font-weight: 600;">–</span>
+            </div>
+          </div>
+
+          <div class="intel-section">
+            <div class="intel-section-title">Phishing Links</div>
+            <div class="intel-list" id="intel-phishing-list" style="max-height: 100px;">
+              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
+            </div>
+          </div>
+
+          <div class="intel-section">
+            <div class="intel-section-title">UPI IDs</div>
+            <div class="intel-list" id="intel-upi-list" style="max-height: 100px;">
+              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
+            </div>
+          </div>
+
+          <div class="intel-section">
+            <div class="intel-section-title">Phone Numbers</div>
+            <div class="intel-list" id="intel-phone-list" style="max-height: 100px;">
+              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
+            </div>
+          </div>
+
+          <div class="intel-section">
+            <div class="intel-section-title">Bank Accounts</div>
+            <div class="intel-list" id="intel-bank-list" style="max-height: 100px;">
+              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
+            </div>
+          </div>
+
+          <div class="intel-section">
+            <div class="intel-section-title">Suspicious Keywords</div>
+            <div class="intel-list" id="intel-keyword-list" style="max-height: 100px;">
+              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
+            </div>
+          </div>
+
+          <div class="intel-section">
+            <div class="intel-section-title">Agent Notes</div>
+            <div class="intel-list" id="intel-agent-notes" style="max-height: 120px;">
+              <div class="intel-list-item" style="opacity:0.7;">No notes available.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-text">
+        <span>Developed by</span>
+        <a href="https://vistaardigital.com/" target="_blank" rel="noopener noreferrer" class="footer-link">Vistaar
+          Digital</a>
+      </div>
+      <a href="https://vistaardigital.com/" target="_blank" rel="noopener noreferrer" class="footer-link">
+        <img src="https://vistaardigital.com/app/uploads/2023/02/vistaar-logo-hor-highres.png" alt="Vistaar Digital"
+          class="footer-logo" />
+      </a>
+    </footer>
 
 
   </div>
