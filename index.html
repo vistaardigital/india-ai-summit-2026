@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="https://event-hub.showdigital.in/favicon-32x32.png" />
   <title>Agentic Honey-Pot for Scam Detection & Intelligence Extraction</title>
   <style>
     :root {
@@ -18,6 +19,7 @@
       --bubble-agent: #edf0fb;
       --bubble-system: #f3f4f6;
       --intel-panel-width: 0px;
+      --sample-panel-width: 0px;
     }
 
     * {
@@ -39,7 +41,7 @@
 
     .app-shell {
       width: 100%;
-      max-width: 1200px;
+      max-width: 1500px;
       background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(12px);
       border-radius: 18px;
@@ -103,18 +105,18 @@
     }
 
     .app-title-main {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 600;
       letter-spacing: 0.02em;
     }
 
     .app-title-sub {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--text-muted);
     }
 
     .session-pill {
-      font-size: 11px;
+      font-size: 12px;
       padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid var(--border-soft);
@@ -134,7 +136,7 @@
       border: none;
       outline: none;
       background: transparent;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-main);
       min-width: 0;
       width: 140px;
@@ -144,7 +146,7 @@
     }
 
     .session-error {
-      font-size: 11px;
+      font-size: 12px;
       color: #b91c1c;
       opacity: 0.9;
     }
@@ -153,9 +155,154 @@
       flex: 1;
       display: grid;
       grid-template-columns:
-        minmax(0, 1fr) minmax(0, 1fr) minmax(0, var(--intel-panel-width));
+        minmax(0, var(--sample-panel-width)) minmax(0, 1fr) minmax(0, 1fr) minmax(0, var(--intel-panel-width));
       min-height: 0;
       transition: grid-template-columns 240ms ease-in-out;
+    }
+
+    .app-main.sample-open {
+      --sample-panel-width: 300px;
+    }
+
+    #sample-panel {
+      align-items: stretch;
+      justify-content: flex-start;
+      background: #ffffff;
+      padding: 0;
+      overflow: hidden;
+      white-space: normal;
+    }
+
+    /* Floating toggle for Sample Panel - REVERTED TO MAIN */
+    .sample-toggle {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      z-index: 50;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      transition: all 150ms ease-out;
+    }
+
+    .sample-toggle:hover {
+      background: #f9fafb;
+      color: var(--accent);
+      transform: translateY(-0.5px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      border-color: var(--accent-soft);
+    }
+
+    .sample-toggle.active {
+      background: #eff6ff;
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .sample-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #f9fafb;
+      text-align: center;
+    }
+
+    .sample-content {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sample-card {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      font-size: 13px;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sample-text {
+      line-height: 1.4;
+      color: #374151;
+    }
+
+    .test-btn {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 150ms;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .test-btn:hover {
+      background: #f3f4f6;
+      color: var(--accent);
+      border-color: var(--accent-soft);
+    }
+
+    .test-btn:active {
+      transform: translateY(1px);
+    }
+
+    .app-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-soft);
+      background: #ffffff;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-logo {
+      height: 24px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .footer-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 120ms ease-out;
+    }
+
+    .footer-link:hover {
+      color: #2345d8;
+      text-decoration: underline;
     }
 
     .app-main.intel-open {
@@ -231,23 +378,23 @@
     }
 
     .phone-title-main {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
     }
 
     .phone-title-sub {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-muted);
     }
 
     .phone-meta {
-      font-size: 10px;
+      font-size: 11px;
       color: var(--text-muted);
       text-align: right;
     }
 
     .badge {
-      font-size: 10px;
+      font-size: 11px;
       padding: 2px 8px;
       border-radius: 999px;
       border: 1px solid var(--border-soft);
@@ -297,7 +444,7 @@
       max-width: 78%;
       border-radius: 14px;
       padding: 7px 10px 5px;
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1.35;
       position: relative;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10);
@@ -334,7 +481,7 @@
       margin: 6px auto;
       padding: 4px 8px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-muted);
       background: var(--bubble-system);
       text-align: center;
@@ -344,7 +491,7 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      font-size: 10px;
+      font-size: 11px;
       color: rgba(249, 250, 251, 0.8);
     }
 
@@ -419,7 +566,7 @@
       border: none;
       outline: none;
       flex: 1 1 0;
-      font-size: 13px;
+      font-size: 14px;
       padding: 4px 4px;
       background: transparent;
       color: var(--text-main);
@@ -441,7 +588,7 @@
       border-radius: 999px;
       background: var(--accent);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 500;
       padding: 7px 12px;
       display: inline-flex;
@@ -483,7 +630,7 @@
     }
 
     .status-indicator {
-      font-size: 10px;
+      font-size: 11px;
       color: var(--text-muted);
       display: flex;
       align-items: center;
@@ -519,7 +666,7 @@
       align-items: center;
       justify-content: center;
       color: #6b7280;
-      font-size: 12px;
+      font-size: 13px;
       font-family: inherit;
       flex-shrink: 0;
       flex-grow: 0;
@@ -605,7 +752,7 @@
     }
 
     .image-chip-name {
-      font-size: 11px;
+      font-size: 12px;
       color: #4b5563;
       white-space: nowrap;
       overflow: hidden;
@@ -619,7 +766,7 @@
       background: transparent;
       cursor: pointer;
       color: #6b7280;
-      font-size: 12px;
+      font-size: 13px;
       padding: 2px;
       border-radius: 999px;
       flex-shrink: 0;
@@ -667,7 +814,7 @@
       border: 1px solid rgba(148, 163, 184, 0.6);
       background: rgba(15, 23, 42, 0.9);
       color: #e5e7eb;
-      font-size: 11px;
+      font-size: 12px;
       padding: 4px 10px;
       display: inline-flex;
       align-items: center;
@@ -685,7 +832,7 @@
     }
 
     .intel-toggle .symbol {
-      font-size: 14px;
+      font-size: 15px;
       line-height: 1;
     }
 
@@ -698,12 +845,21 @@
       position: absolute;
       inset: 0;
       padding: 40px 16px 16px;
+      overflow-y: auto;
       transform: translateX(16px);
       opacity: 0;
       transition: transform 220ms ease-out, opacity 200ms ease-out;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      scrollbar-width: none;
+      /* Firefox */
+      -ms-overflow-style: none;
+      /* IE/Edge */
+    }
+
+    .intel-panel-inner::-webkit-scrollbar {
+      display: none;
     }
 
     .app-main.intel-open #intel-panel .intel-panel-inner {
@@ -716,7 +872,7 @@
     }
 
     .intel-title {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -724,7 +880,7 @@
     }
 
     .intel-subtitle {
-      font-size: 11px;
+      font-size: 12px;
       color: #9ca3af;
     }
 
@@ -736,7 +892,7 @@
     }
 
     .intel-section-title {
-      font-size: 11px;
+      font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: #9ca3af;
@@ -744,7 +900,7 @@
     }
 
     .intel-kv {
-      font-size: 11px;
+      font-size: 12px;
       display: flex;
       justify-content: space-between;
       gap: 10px;
@@ -763,7 +919,7 @@
     }
 
     .intel-pill {
-      font-size: 10px;
+      font-size: 11px;
       padding: 2px 8px;
       border-radius: 999px;
       border: 1px solid rgba(55, 65, 81, 0.9);
@@ -791,10 +947,25 @@
     }
 
     .intel-list {
-      font-size: 11px;
+      font-size: 12px;
       color: #e5e7eb;
       max-height: 160px;
       overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
+    }
+
+    .intel-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .intel-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .intel-list::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.4);
+      border-radius: 4px;
     }
 
     .intel-list-item {
@@ -877,176 +1048,212 @@
             Invalid session ID format
           </div>
         </div>
-        <button class="intel-toggle" id="intel-header-toggle" type="button" title="Open Intelligence Panel"
-          aria-label="Open Intelligence Panel">
-          <span class="symbol" aria-hidden="true">≡</span>
-          <span>Extracted Intelligence</span>
-        </button>
       </div>
     </header>
 
-    <main class="app-main">
-      <!-- Scammer Screen -->
-      <section class="panel" id="scammer-panel">
-        <div class="phone-frame">
-          <div class="phone-notch"></div>
-          <header class="phone-header scammer">
-            <div class="phone-title">
-              <div class="phone-title-main">Scammer Device</div>
-              <div class="phone-title-sub">Simulated fraudulent endpoint</div>
+    <div style="position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+      <main class="app-main intel-open sample-open" id="main-container">
+        <!-- Sample Messages Panel -->
+        <section class="panel" id="sample-panel">
+          <div class="sample-header">Sample Messages</div>
+          <div class="sample-content">
+            <div class="sample-card">
+              <div class="sample-text">Your KYC is pending and your bank account ending with WBC***134 will be blocked
+                today. Verify immediately at https://secure-update-pay.com or contact support at +919876543210. You can
+                also send the verification fee to payverify@upi to avoid suspension.</div>
+              <button class="test-btn">
+                <span>Test</span>
+              </button>
             </div>
-            <div class="phone-meta">
-              <div>Channel: <span id="meta-channel">SMS</span></div>
-              <div>Session: <span id="meta-session-short">–</span></div>
+            <div class="sample-card">
+              <div class="sample-text">Congratulations. Aapko premium laptop offer ke liye select kiya gaya hai.
+                 Offer confirm karne ke liye sirf ₹1,599 ka processing fee pay karna hoga.
+                 Confirm karne ke liye yahan click karein: https://claim-reward.example/offer</div>
+              <button class="test-btn">
+                <span>Test</span>
+              </button>
             </div>
-          </header>
 
-          <div class="chat-container" id="scammer-chat">
-            <div class="messages" id="scammer-messages">
-              <div class="bubble-system">
-                This view represents what the scammer sees. Messages you send from here will be handled by Scam
-                Detection Service.
-              </div>
-            </div>
           </div>
 
-          <footer class="chat-footer">
-            <div class="composer">
-              <div class="image-preview-row" id="image-preview-row">
-                <div class="image-chip">
-                  <img id="image-preview-thumb" class="image-chip-thumb" alt="attached image preview" />
-                  <div class="image-chip-text">
-                    <span class="image-chip-name" id="image-preview-name"></span>
-                    <button type="button" class="image-chip-remove" id="image-preview-remove" title="Remove image"
-                      aria-label="Remove attached image">
-                      ×
-                    </button>
+        </section>
+
+        <!-- Scammer Screen -->
+        <section class="panel" id="scammer-panel">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <header class="phone-header scammer">
+              <div class="phone-title">
+                <div class="phone-title-main">Scammer Device</div>
+                <div class="phone-title-sub">Simulated fraudulent endpoint</div>
+              </div>
+              <div class="phone-meta">
+                <div>Channel: <span id="meta-channel">SMS</span></div>
+              </div>
+            </header>
+
+            <div class="chat-container" id="scammer-chat">
+              <div class="messages" id="scammer-messages">
+                <div class="bubble-system">
+                  This view represents what the scammer sees. Messages you send from here will be handled by Scam
+                  Detection Service.
+                </div>
+              </div>
+            </div>
+
+            <footer class="chat-footer">
+              <div class="composer">
+                <div class="image-preview-row" id="image-preview-row">
+                  <div class="image-chip">
+                    <img id="image-preview-thumb" class="image-chip-thumb" alt="attached image preview" />
+                    <div class="image-chip-text">
+                      <span class="image-chip-name" id="image-preview-name"></span>
+                      <button type="button" class="image-chip-remove" id="image-preview-remove" title="Remove image"
+                        aria-label="Remove attached image">
+                        ×
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div class="composer-row">
-                <button class="attach-button" id="attach-button" title="Attach image" aria-label="Attach image">
-                  <span class="attach-button-symbol" aria-hidden="true">+</span>
-                </button>
-                <input type="file" id="scammer-image-input" accept="image/*" style="display: none" />
-                <div class="input-shell">
-                  <input id="scammer-input" type="text" placeholder="Type a message..." autocomplete="off" />
+                <div class="composer-row">
+                  <button class="attach-button" id="attach-button" title="Attach image" aria-label="Attach image">
+                    <span class="attach-button-symbol" aria-hidden="true">+</span>
+                  </button>
+                  <input type="file" id="scammer-image-input" accept="image/*" style="display: none" />
+                  <div class="input-shell">
+                    <input id="scammer-input" type="text" placeholder="Type a message..." autocomplete="off" />
+                  </div>
+                  <button class="send-button" id="send-button" aria-label="Send message">
+                    <span>Send</span>
+                    <span class="send-button-symbol" aria-hidden="true">→</span>
+                  </button>
                 </div>
-                <button class="send-button" id="send-button" aria-label="Send message">
-                  <span>Send</span>
-                  <span class="send-button-symbol" aria-hidden="true">→</span>
-                </button>
+              </div>
+            </footer>
+          </div>
+        </section>
+
+        <!-- Analyst Screen -->
+        <section class="panel" id="analyst-panel">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <header class="phone-header analyst">
+              <div class="phone-title">
+                <div class="phone-title-main">User Device</div>
+                <div class="phone-title-sub">Simulated user endpoint</div>
+              </div>
+              <div class="phone-meta">
+                <div class="status-indicator" id="poll-status">
+                  <span class="status-dot"></span>
+                  <span class="status-text">Detecting</span>
+                </div>
+              </div>
+            </header>
+
+            <div class="chat-container" id="analyst-chat">
+              <div class="messages" id="analyst-messages">
+                <div class="bubble-system">
+                  User sees the full conversation evolve in real time without interacting directly with the
+                  scammer.
+                </div>
               </div>
             </div>
-          </footer>
-        </div>
-      </section>
 
-      <!-- Analyst Screen -->
-      <section class="panel" id="analyst-panel">
-        <div class="phone-frame">
-          <div class="phone-notch"></div>
-          <header class="phone-header analyst">
-            <div class="phone-title">
-              <div class="phone-title-main">User Device</div>
-              <div class="phone-title-sub">Simulated user endpoint</div>
+            <footer class="chat-footer readonly">
+              Read-only. Reply disabled.
+              <br></br>
+            </footer>
+          </div>
+        </section>
+
+        <!-- Intelligence Sidebar -->
+        <section class="panel" id="intel-panel">
+          <div class="intel-panel-inner">
+            <div class="intel-header">
+              <div class="intel-title">Honeypot Intelligence</div>
+              <div class="intel-subtitle">Session-level insights extracted from the conversation.</div>
             </div>
-            <div class="phone-meta">
-              <div class="status-indicator" id="poll-status">
-                <span class="status-dot"></span>
-                <span class="status-text">Detecting</span>
+
+            <div class="intel-section">
+              <div class="intel-section-title">Session</div>
+              <div class="intel-kv">
+                <span class="key">Session ID</span>
+                <span id="intel-session-id" style="font-family: monospace; font-size: 10px;">–</span>
+              </div>
+              <div class="intel-kv">
+                <span class="key">Channel</span>
+                <span id="intel-channel">SMS</span>
               </div>
             </div>
-          </header>
 
-          <div class="chat-container" id="analyst-chat">
-            <div class="messages" id="analyst-messages">
-              <div class="bubble-system">
-                User sees the full conversation evolve in real time without interacting directly with the
-                scammer.
+            <div class="intel-section">
+              <div class="intel-section-title">Detection Status</div>
+              <div class="intel-kv">
+                <span class="key">Scam Detected</span>
+                <span id="intel-scam-detected" style="font-weight: 600;">–</span>
+              </div>
+            </div>
+
+            <div class="intel-section">
+              <div class="intel-section-title">Phishing Links</div>
+              <div class="intel-list" id="intel-phishing-list" style="max-height: 100px;">
+                <div class="intel-list-item" style="opacity:0.7;">None detected</div>
+              </div>
+            </div>
+
+            <div class="intel-section">
+              <div class="intel-section-title">UPI IDs</div>
+              <div class="intel-list" id="intel-upi-list" style="max-height: 100px;">
+                <div class="intel-list-item" style="opacity:0.7;">None detected</div>
+              </div>
+            </div>
+
+            <div class="intel-section">
+              <div class="intel-section-title">Phone Numbers</div>
+              <div class="intel-list" id="intel-phone-list" style="max-height: 100px;">
+                <div class="intel-list-item" style="opacity:0.7;">None detected</div>
+              </div>
+            </div>
+
+            <div class="intel-section">
+              <div class="intel-section-title">Bank Accounts</div>
+              <div class="intel-list" id="intel-bank-list" style="max-height: 100px;">
+                <div class="intel-list-item" style="opacity:0.7;">None detected</div>
+              </div>
+            </div>
+
+            <div class="intel-section">
+              <div class="intel-section-title">Suspicious Keywords</div>
+              <div class="intel-list" id="intel-keyword-list" style="max-height: 100px;">
+                <div class="intel-list-item" style="opacity:0.7;">None detected</div>
+              </div>
+            </div>
+
+            <div class="intel-section">
+              <div class="intel-section-title">Agent Notes</div>
+              <div class="intel-list" id="intel-agent-notes" style="max-height: 120px;">
+                <div class="intel-list-item" style="opacity:0.7;">No notes available.</div>
               </div>
             </div>
           </div>
+        </section>
+      </main>
 
-          <footer class="chat-footer readonly">
-            Read-only. Reply disabled.
-            <br></br>
-          </footer>
+      <!-- Footer -->
+      <footer class="app-footer">
+        <div class="footer-text">
+          <span>Developed by</span>
+          <a href="https://vistaardigital.com/" target="_blank" rel="noopener noreferrer" class="footer-link">Vistaar
+            Digital</a>
         </div>
-      </section>
+        <a href="https://vistaardigital.com/" target="_blank" rel="noopener noreferrer" class="footer-link">
+          <img src="https://vistaardigital.com/app/uploads/2023/02/vistaar-logo-hor-highres.png" alt="Vistaar Digital"
+            class="footer-logo" />
+        </a>
+      </footer>
+    </div>
 
-      <!-- Intelligence Sidebar -->
-      <section class="panel" id="intel-panel">
-        <div class="intel-panel-inner">
-          <div class="intel-header">
-            <div class="intel-title">Honeypot Intelligence</div>
-            <div class="intel-subtitle">Session-level insights extracted from the conversation.</div>
-          </div>
 
-          <div class="intel-section">
-            <div class="intel-section-title">Session</div>
-            <div class="intel-kv">
-              <span class="key">Session ID</span>
-              <span id="intel-session-id" style="font-family: monospace; font-size: 10px;">–</span>
-            </div>
-            <div class="intel-kv">
-              <span class="key">Channel</span>
-              <span id="intel-channel">SMS</span>
-            </div>
-          </div>
-
-          <div class="intel-section">
-            <div class="intel-section-title">Detection Status</div>
-            <div class="intel-kv">
-              <span class="key">Scam Detected</span>
-              <span id="intel-scam-detected" style="font-weight: 600;">–</span>
-            </div>
-          </div>
-
-          <div class="intel-section">
-            <div class="intel-section-title">Phishing Links</div>
-            <div class="intel-list" id="intel-phishing-list" style="max-height: 100px;">
-              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
-            </div>
-          </div>
-
-          <div class="intel-section">
-            <div class="intel-section-title">UPI IDs</div>
-            <div class="intel-list" id="intel-upi-list" style="max-height: 100px;">
-              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
-            </div>
-          </div>
-
-          <div class="intel-section">
-            <div class="intel-section-title">Phone Numbers</div>
-            <div class="intel-list" id="intel-phone-list" style="max-height: 100px;">
-              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
-            </div>
-          </div>
-
-          <div class="intel-section">
-            <div class="intel-section-title">Bank Accounts</div>
-            <div class="intel-list" id="intel-bank-list" style="max-height: 100px;">
-              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
-            </div>
-          </div>
-
-          <div class="intel-section">
-            <div class="intel-section-title">Suspicious Keywords</div>
-            <div class="intel-list" id="intel-keyword-list" style="max-height: 100px;">
-              <div class="intel-list-item" style="opacity:0.7;">None detected</div>
-            </div>
-          </div>
-
-          <div class="intel-section">
-            <div class="intel-section-title">Agent Notes</div>
-            <div class="intel-list" id="intel-agent-notes" style="max-height: 120px;">
-              <div class="intel-list-item" style="opacity:0.7;">No notes available.</div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
   </div>
 
   <script>
@@ -1094,9 +1301,7 @@
     const analystChatEl = document.getElementById("analyst-chat");
     const pollStatusEl = document.getElementById("poll-status");
     const metaChannelEl = document.getElementById("meta-channel");
-    const metaSessionShortEl = document.getElementById("meta-session-short");
     const intelPanelEl = document.getElementById("intel-panel");
-    const intelToggleEl = document.getElementById("intel-header-toggle");
     const intelSessionIdEl = document.getElementById("intel-session-id");
     const intelChannelEl = document.getElementById("intel-channel");
     const intelScamDetectedEl = document.getElementById("intel-scam-detected");
@@ -1145,7 +1350,6 @@
     function setSessionId(newId) {
       currentSessionId = newId;
       sessionIdInput.value = newId;
-      metaSessionShortEl.textContent = newId.slice(0, 6) + "…";
       intelSessionIdEl.textContent = newId;
     }
 
@@ -1754,22 +1958,7 @@
       updateSendEnabled();
     });
 
-    intelToggleEl.addEventListener("click", () => {
-      const isOpen = appMainEl.classList.toggle("intel-open");
-      const labelSpan = intelToggleEl.querySelector("span:last-child");
-      const symbolSpan = intelToggleEl.querySelector(".symbol");
-      if (isOpen) {
-        labelSpan.textContent = "Hide";
-        intelToggleEl.title = "Hide";
-        intelToggleEl.setAttribute("aria-label", "Hide");
-        symbolSpan.textContent = "×";
-      } else {
-        labelSpan.textContent = "Extracted Intelligence";
-        intelToggleEl.title = "Open";
-        intelToggleEl.setAttribute("aria-label", "Open");
-        symbolSpan.textContent = "≡";
-      }
-    });
+
 
     sessionIdInput.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
@@ -1807,6 +1996,39 @@
       loadSessionData(initialSessionId);
       scammerInput.focus();
       updateSendEnabled();
+
+      // Test buttons logic
+      // Test buttons logic
+      document.querySelectorAll('.test-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+
+
+          // Normal text logic
+          const card = btn.closest('.sample-card');
+          const sampleTextEl = card.querySelector('.sample-text');
+          if (sampleTextEl) {
+            // Clean the text: remove newlines and extra spaces
+            let text = sampleTextEl.textContent.replace(/\s+/g, ' ').trim();
+            if (text) {
+              // Populate and send
+              scammerInput.value = text;
+              sendScammerMessage(text);
+
+              // Clear the input after sending
+              scammerInput.value = "";
+
+              // Visual feedback
+              const originalText = btn.innerHTML;
+              btn.innerHTML = '<span>Sent!</span>';
+              setTimeout(() => {
+                btn.innerHTML = originalText;
+              }, 1500);
+            }
+          }
+        });
+      });
+
+
     });
   </script>
 </body>
