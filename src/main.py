@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from typing import Dict, Any, List, Optional
 from environs import Env
 from pymongo import ASCENDING
-from main import main, db, COLLECTION_NAME
+from src.honeypot_agent import main, db, COLLECTION_NAME
 import asyncio
 from pathlib import Path
 import re
@@ -93,7 +93,7 @@ async def extract_honeypot_data(request:MessageRequest, x_api_key:str=Header(...
     try:
         # Verify API key
         verify_api_key(x_api_key)
-        validate_session_id(request.sessionId)
+        # validate_session_id(request.sessionId)
 
         # call the main function with the extracted data
         user_message = request.message.get("text")
