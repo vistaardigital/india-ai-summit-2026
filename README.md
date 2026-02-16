@@ -20,7 +20,7 @@ uvicorn src.main:app --reload
 ```
 
 ## API Endpoint
-- URL: https://your-deployed-url.com/honeypot
+- URL: https://dev.ai.showdigital.in/honeypot/v1/chat
 - Method: POST
 - Authentication: x-api-key header
 
