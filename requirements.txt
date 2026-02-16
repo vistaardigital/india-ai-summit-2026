@@ -1,0 +1,8 @@
+boto3>=1.42.36
+environs>=14.5.0
+fastapi[standard]>=0.128.0
+langchain>=1.2.7
+langchain-aws>=1.2.1
+langchain-mongodb==0.11.0
+pymongo==4.16.0
+regex>=2026.1.15
