@@ -16,7 +16,7 @@ The system is designed to extract the intelligence from the spam messages. The a
 - Set environment variables
 - Run the application
 ```
-uvicorn api:app --reload
+uvicorn src.main:app --reload
 ```
 
 ## API Endpoint
