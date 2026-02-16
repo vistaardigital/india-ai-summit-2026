@@ -685,11 +685,11 @@ def main(user_input:str,session_id:str, user_image:str = None) -> dict:
         }
 
         print("☎️ Calling GUVI endpoint", json.dumps(final_extracted_elements, indent=2))
-        # response = requests.post(
-        #     "https://hackathon.guvi.in/api/updateHoneyPotFinalResult",
-        #     json=final_extracted_elements,timeout=5
-        # )
-        # print("API status code",response.status_code)
+        response = requests.post(
+            "https://hackathon.guvi.in/api/updateHoneyPotFinalResult",
+            json=final_extracted_elements,timeout=5
+        )
+        print("API status code",response.status_code)
         
     print("----------------------------- End -----------------------------\n")
     return {"status": True, "reply": agent_response}
